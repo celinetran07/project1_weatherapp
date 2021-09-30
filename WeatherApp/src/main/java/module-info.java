@@ -1,4 +1,7 @@
 module com.mycompany.weatherapp {
-    requires javafx.controls;
+    requires transitive javafx.controls;
+    requires eu.hansolo.tilesfx;
+    requires java.sql;
+
     exports com.mycompany.weatherapp;
 }
