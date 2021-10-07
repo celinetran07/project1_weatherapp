@@ -1,10 +1,12 @@
 package com.mycompany.weatherapp;
 
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
-import java.sql.Timestamp;
-import java.text.SimpleDateFormat;
 import java.util.Locale;
+
+import com.google.gson.Gson;
 
 import eu.hansolo.tilesfx.TileBuilder;
 import eu.hansolo.tilesfx.Tile.SkinType;
@@ -12,6 +14,7 @@ import eu.hansolo.tilesfx.Tile.TextSize;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.text.Normalizer;
+import java.text.SimpleDateFormat;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
@@ -19,6 +22,7 @@ import java.util.regex.Pattern;
 import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Label;
@@ -38,8 +42,21 @@ public class TileScreen extends HBox {
     private static final Logger LOGGER = Logger.getLogger(TileScreen.class.getName());
 
 
-    public TileScreen() throws IOException {
         
+    private Country[] countries;
+    private City[] cities;
+
+    public TileScreen() throws IOException {
+        Gson gson = new Gson();
+
+        BufferedReader bufferedReader = new BufferedReader(new FileReader("./src/main/json/countries.json"));
+        this.countries = gson.fromJson(bufferedReader, Country[].class);
+        bufferedReader.close();
+
+        bufferedReader = new BufferedReader(new FileReader("./src/main/json/cities.json"));
+        this.cities = gson.fromJson(bufferedReader, City[].class);
+
+
         this.buildScreen();
         
         String cmd = "src/main/Cpp/DHT11";
@@ -49,7 +66,7 @@ public class TileScreen extends HBox {
         this.process = theProcess.getProcess();
         
 
-        this.getTemp();
+        //this.getTemp();
     }
 
     private void buildScreen() throws IOException {
@@ -66,20 +83,26 @@ public class TileScreen extends HBox {
                 .build();
 
         // Create City Choice Box Tile
-        var cityChoiceBox = new ChoiceBox<String>();
+        var countryComboBox = new ComboBox<Country>();
 
-        cityChoiceBox.getItems().add("World");
-        cityChoiceBox.getItems().add("Hello");
+        for (Country country : countries) {
+            countryComboBox.getItems().add(country);
+        }
 
-        var choiceBoxLabel = new Label("Choose a City: ");
+        var choiceBoxLabel = new Label("Choose a Country: ");
         choiceBoxLabel.setTextFill(Color.WHITE);
 
-        var choiceBoxHBox = new HBox(cityChoiceBox);
+        var choiceBoxHBox = new HBox(countryComboBox);
 
         var choiceBoxFlowPane = new FlowPane(choiceBoxLabel, choiceBoxHBox);
 
-        cityChoiceBox.setOnAction((event) -> {
-            // Do something here
+        countryComboBox.setOnAction((event) -> {
+            Country country = countryComboBox.getValue();
+            for (City city : this.cities) {
+                if (city.getCountry().equals(country.getCode())) {
+                    System.out.println(city);
+                }
+            }
         });
 
         var cityChoiceTile = TileBuilder.create()
@@ -159,13 +182,11 @@ public class TileScreen extends HBox {
             .graphic(cityTextVBox)
             .build(); 
 
-
         // Create Columns
         var tilesColumn1 = new VBox(clockTile, updateTile, exitTile);
         var tilesColumn2 = new VBox(cityTextTile, exitTile);
         var tilesColumn3 = new VBox(cityChoiceTile, temperatureTile);
         
-
         // Add to parent
         this.getChildren().add(tilesColumn1);
         this.getChildren().add(tilesColumn2);
