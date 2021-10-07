@@ -2,6 +2,7 @@ package com.mycompany.weatherapp;
 
 
 import java.io.BufferedReader;
+import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
@@ -47,16 +48,12 @@ public class TileScreen extends HBox {
     private City[] cities;
 
     public TileScreen() throws IOException {
-        Gson gson = new Gson();
-
-        BufferedReader bufferedReader = new BufferedReader(new FileReader("./src/main/json/countries.json"));
-        this.countries = gson.fromJson(bufferedReader, Country[].class);
-        bufferedReader.close();
-
-        bufferedReader = new BufferedReader(new FileReader("./src/main/json/cities.json"));
-        this.cities = gson.fromJson(bufferedReader, City[].class);
-
-
+        try {
+            loadJson();
+        } catch(Error e) {
+            System.out.println(e);
+        }
+        
         this.buildScreen();
         
         String cmd = "src/main/Cpp/DHT11";
@@ -65,8 +62,17 @@ public class TileScreen extends HBox {
 
         this.process = theProcess.getProcess();
         
-
         //this.getTemp();
+    }
+
+    private void loadJson() throws FileNotFoundException {
+        Gson gson = new Gson();
+
+        BufferedReader bufferedReader = new BufferedReader(new FileReader("./src/main/json/countries.json"));
+        this.countries = gson.fromJson(bufferedReader, Country[].class);
+
+        bufferedReader = new BufferedReader(new FileReader("./src/main/json/cities.json"));
+        this.cities = gson.fromJson(bufferedReader, City[].class);
     }
 
     private void buildScreen() throws IOException {
