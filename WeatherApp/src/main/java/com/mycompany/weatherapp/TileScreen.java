@@ -9,6 +9,13 @@ import java.util.Locale;
 import eu.hansolo.tilesfx.TileBuilder;
 import eu.hansolo.tilesfx.Tile.SkinType;
 import eu.hansolo.tilesfx.Tile.TextSize;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.text.Normalizer;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
@@ -22,15 +29,27 @@ import javafx.scene.paint.Color;
 
 
 public class TileScreen extends HBox {
-
-    private TextArea textAreaX;
-    private TextArea textAreaY;
-    private TextArea textAreaZ;
+    
+    Process process;
+    private boolean exit;
 
     private static SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+    
+    private static final Logger LOGGER = Logger.getLogger(TileScreen.class.getName());
+
 
     public TileScreen() throws IOException {
+        
         this.buildScreen();
+        
+        String cmd = "src/main/Cpp/DHT11";
+        
+        var theProcess = new ProcessBuild(cmd);
+
+        this.process = theProcess.getProcess();
+        
+
+        this.getTemp();
     }
 
     private void buildScreen() throws IOException {
@@ -152,8 +171,77 @@ public class TileScreen extends HBox {
         this.getChildren().add(tilesColumn2);
         this.getChildren().add(tilesColumn3);
     }
+    
+    
+    private void getTemp(){
+                System.out.println("hello again"+this.process);
+
+        
+        //Initialize the variable that indicates when the thread must stop
+        exit = false;
+
+        //Create an anonymous subclass of Thread
+        Thread thread = new Thread() {
+            @Override
+            public void run() {
+                        System.out.println("hello again2"+process);
+
+                BufferedReader input = new BufferedReader(new InputStreamReader(process.getInputStream()));
+
+                //String to store output
+                String line = null;
+                int lineCount = 0;
+                
+                try {
+                                            System.out.println("hello again3"+process);
+
+                    while ((line = input.readLine()) != null && exit != true) {
+                                                                    System.out.println("hello again4"+process);
+
+
+                        lineCount += 1;
+
+                        String newLine = Normalizer.normalize(line, Normalizer.Form.NFKC);
+                        System.out.println("In getTemp(), line is: " + newLine);
+
+     
+                        Pattern pattern = Pattern.compile("^[A-Za-z0-9_%*:,\\s+]*$");
+
+                        Matcher matcher = pattern.matcher(newLine);
+
+                        if (lineCount > 5 && !(matcher.find())) {
+                            LOGGER.log(Level.SEVERE, "Output from Temperature/Humidity sensor is in incorrect format");
+                            throw new IllegalStateException();
+
+                        } else {
+                            if (lineCount > 5) {
+                                showTemp(newLine);
+                            }
+                        }
+                    }
+
+                    if (exit == true) {
+                        input.close();
+                    }
+
+                } catch (IOException ex) {
+                    Logger.getLogger(TileScreen.class.getName()).log(Level.SEVERE, null, ex);
+
+                }
+            }
+        };
+
+        thread.start();
+    }
+    
+    
+    private void showTemp(String temp){
+        System.out.println(temp);
+        
+    }
 
     private void quitApplication() {
+        this.exit = true;
         Platform.exit();
     }
 }
