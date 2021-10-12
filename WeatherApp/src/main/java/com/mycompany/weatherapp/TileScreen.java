@@ -62,7 +62,7 @@ public class TileScreen extends HBox {
 
         this.process = theProcess.getProcess();
         
-        //this.getTemp();
+        this.getTemp();
     }
 
     private void loadJson() throws FileNotFoundException {
@@ -201,7 +201,6 @@ public class TileScreen extends HBox {
     
     
     private void getTemp(){
-                System.out.println("hello again"+this.process);
 
         
         //Initialize the variable that indicates when the thread must stop
@@ -211,30 +210,33 @@ public class TileScreen extends HBox {
         Thread thread = new Thread() {
             @Override
             public void run() {
-                        System.out.println("hello again2"+process);
 
                 BufferedReader input = new BufferedReader(new InputStreamReader(process.getInputStream()));
+                
+                System.out.println(input);
+                
 
                 //String to store output
                 String line = null;
                 int lineCount = 0;
                 
                 try {
-                                            System.out.println("hello again3"+process);
+                    
 
                     while ((line = input.readLine()) != null && exit != true) {
-                                                                    System.out.println("hello again4"+process);
 
 
                         lineCount += 1;
 
                         String newLine = Normalizer.normalize(line, Normalizer.Form.NFKC);
-                        System.out.println("In getTemp(), line is: " + newLine);
 
      
                         Pattern pattern = Pattern.compile("^[A-Za-z0-9_%*:,\\s+]*$");
 
                         Matcher matcher = pattern.matcher(newLine);
+                        System.out.println(matcher.find());
+                        System.out.println(lineCount);
+                        System.out.println(newLine);
 
                         if (lineCount > 5 && !(matcher.find())) {
                             LOGGER.log(Level.SEVERE, "Output from Temperature/Humidity sensor is in incorrect format");
