@@ -222,28 +222,31 @@ public class TileScreen extends HBox {
                 
                 try {
                     
+                    System.out.println("trying");
+                    
 
                     while ((line = input.readLine()) != null && exit != true) {
-
+                        
+                        System.out.println("not null");
 
                         lineCount += 1;
 
                         String newLine = Normalizer.normalize(line, Normalizer.Form.NFKC);
 
      
-                        Pattern pattern = Pattern.compile("^[A-Za-z0-9_%*:,\\s+]*$");
+                        Pattern pattern = Pattern.compile("^[A-Za-z0-9_/%/./*:,\\s+]*$");
 
                         Matcher matcher = pattern.matcher(newLine);
                         System.out.println(matcher.find());
                         System.out.println(lineCount);
                         System.out.println(newLine);
 
-                        if (lineCount > 5 && !(matcher.find())) {
+                        if (lineCount > 3 && !(matcher.find())) {
                             LOGGER.log(Level.SEVERE, "Output from Temperature/Humidity sensor is in incorrect format");
                             throw new IllegalStateException();
 
                         } else {
-                            if (lineCount > 5) {
+                            if (lineCount > 3) {
                                 showTemp(newLine);
                             }
                         }
