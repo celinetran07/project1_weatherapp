@@ -16,6 +16,7 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.text.Normalizer;
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
@@ -31,6 +32,7 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 
 
 public class TileScreen extends HBox {
@@ -41,13 +43,17 @@ public class TileScreen extends HBox {
     private static SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     
     private static final Logger LOGGER = Logger.getLogger(TileScreen.class.getName());
-
-
+    
+    private TextArea temperatureTextArea;
         
     private Country[] countries;
     private City[] cities;
 
+    private OpenWeatherAPI api;
+
     public TileScreen() throws IOException {
+        api = new OpenWeatherAPI();
+
         try {
             loadJson();
         } catch(Error e) {
@@ -97,6 +103,8 @@ public class TileScreen extends HBox {
 
         var choiceBoxLabel = new Label("Choose a Country: ");
         choiceBoxLabel.setTextFill(Color.WHITE);
+        choiceBoxLabel.setFont(new Font("Serif", 14));
+     
 
         var choiceBoxHBox = new HBox(countryComboBox);
 
@@ -106,7 +114,13 @@ public class TileScreen extends HBox {
             Country country = countryComboBox.getValue();
             for (City city : this.cities) {
                 if (city.getCountry().equals(country.getCode())) {
-                    System.out.println(city);
+                    if (city.getName().equals("Montréal")) {
+                        try {
+                            api.getWeather(city);
+                        } catch (Exception e) {
+                            System.out.println(e);
+                        }
+                    }
                 }
             }
         });
@@ -120,6 +134,7 @@ public class TileScreen extends HBox {
         
         // Create update button
         var updateButton = new Button("Update");
+      
 
         updateButton.setOnAction(e -> System.out.println("update!"));
         
@@ -147,7 +162,7 @@ public class TileScreen extends HBox {
                 .build();
 
         // Create temperature TextArea Tile
-        var temperatureTextArea = new TextArea();
+        temperatureTextArea = new TextArea();
 
         temperatureTextArea.setEditable(false);
 
@@ -156,7 +171,7 @@ public class TileScreen extends HBox {
         + "-fx-text-box-border: transparent;");
 
         temperatureTextArea.setText("Temperature/Humidity will be shown here");
-
+        temperatureTextArea.setFont(new Font("Serif", 16));
         VBox textAreaVBox = new VBox(temperatureTextArea);
 
         var temperatureTile = TileBuilder.create()
@@ -172,9 +187,10 @@ public class TileScreen extends HBox {
 
         var timeChoice = new ChoiceBox<String>();
         timeChoice.getItems().add("Daily");
-        timeChoice.getItems().add("16 Days");
+        timeChoice.getItems().add("7 Days");
 
         var timeLabel = new Label("Choose a time duration: ");
+        timeLabel.setFont(new Font("Serif", 16));
         timeLabel.setTextFill(Color.WHITE);
 
 
@@ -201,8 +217,6 @@ public class TileScreen extends HBox {
     
     
     private void getTemp(){
-
-        
         //Initialize the variable that indicates when the thread must stop
         exit = false;
 
@@ -212,10 +226,9 @@ public class TileScreen extends HBox {
             public void run() {
 
                 BufferedReader input = new BufferedReader(new InputStreamReader(process.getInputStream()));
-                
+                StringBuilder stBuilder=new StringBuilder();
                 System.out.println(input);
                 
-
                 //String to store output
                 String line = null;
                 int lineCount = 0;
@@ -229,9 +242,10 @@ public class TileScreen extends HBox {
                         
                         System.out.println("not null");
 
-                        lineCount += 1;
 
+                        lineCount += 1;
                         String newLine = Normalizer.normalize(line, Normalizer.Form.NFKC);
+
 
      
                         Pattern pattern = Pattern.compile("^[A-Za-z0-9_/%/./*:,\\s+]*$");
@@ -248,30 +262,49 @@ public class TileScreen extends HBox {
                         } else {
                             if (lineCount > 3) {
                                 showTemp(newLine);
+                                stBuilder.append(newLine);
+                                stBuilder.append(System.getProperty("line.separator"));
+                                stBuilder.toString();
                             }
                         }
                     }
-
+                    
                     if (exit == true) {
                         input.close();
                     }
 
                 } catch (IOException ex) {
                     Logger.getLogger(TileScreen.class.getName()).log(Level.SEVERE, null, ex);
-
                 }
             }
         };
-
         thread.start();
     }
     
     
-    private void showTemp(String temp){
-        System.out.println(temp);
-        
+    
+    
+    
+    private void showTemp(String line){
+        System.out.println(line);
+        Platform.runLater(new Runnable(){
+            @Override
+            public void run(){
+                //Checks if String is null
+                if(line.contains("%")){
+                    //Split string at each comma 
+                    String[] dataSplit=line.split(",");
+
+                        temperatureTextArea.setText(dataSplit[0] +"\n"+dataSplit[1] );           
+                }  
+            }
+        }); 
     }
 
+    
+    
+    
+    
     private void quitApplication() {
         this.exit = true;
         Platform.exit();
