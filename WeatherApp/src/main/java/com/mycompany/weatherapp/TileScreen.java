@@ -136,7 +136,14 @@ public class TileScreen extends HBox {
         var updateButton = new Button("Update");
       
 
-        updateButton.setOnAction(e -> System.out.println("update!"));
+        updateButton.setOnAction(e -> {
+            var updateDataObj = new UpdateScene();
+            try {
+                updateDataObj.updateOutput();
+            } catch (IOException ex) {
+                Logger.getLogger(TileScreen.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        });
         
         var updateTile = TileBuilder.create()
                 .skinType(SkinType.CUSTOM)
@@ -170,7 +177,7 @@ public class TileScreen extends HBox {
         + "-fx-text-inner-color: #1E90FF;"
         + "-fx-text-box-border: transparent;");
 
-        temperatureTextArea.setText("Temperature/Humidity will be shown here");
+        temperatureTextArea.setText("Temperature/Humidity will \n be shown soon..");
         temperatureTextArea.setFont(new Font("Serif", 16));
         VBox textAreaVBox = new VBox(temperatureTextArea);
 
@@ -227,45 +234,26 @@ public class TileScreen extends HBox {
 
                 BufferedReader input = new BufferedReader(new InputStreamReader(process.getInputStream()));
                 StringBuilder stBuilder=new StringBuilder();
-                System.out.println(input);
                 
                 //String to store output
                 String line = null;
-                int lineCount = 0;
                 
                 try {
                     
-                    System.out.println("trying");
+                    System.out.println("Temperature will show soon");
                     
 
                     while ((line = input.readLine()) != null && exit != true) {
                         
-                        System.out.println("not null");
-
-
-                        lineCount += 1;
                         String newLine = Normalizer.normalize(line, Normalizer.Form.NFKC);
 
-
-     
                         Pattern pattern = Pattern.compile("^[A-Za-z0-9_/%/./*:,\\s+]*$");
 
                         Matcher matcher = pattern.matcher(newLine);
-                        System.out.println(matcher.find());
-                        System.out.println(lineCount);
-                        System.out.println(newLine);
 
-                        if (lineCount > 3 && !(matcher.find())) {
-                            LOGGER.log(Level.SEVERE, "Output from Temperature/Humidity sensor is in incorrect format");
-                            throw new IllegalStateException();
-
-                        } else {
-                            if (lineCount > 3) {
-                                showTemp(newLine);
-                                stBuilder.append(newLine);
-                                stBuilder.append(System.getProperty("line.separator"));
-                                stBuilder.toString();
-                            }
+                        if(newLine.contains("%"))
+                        {
+                            showTemp(newLine);
                         }
                     }
                     
@@ -286,17 +274,15 @@ public class TileScreen extends HBox {
     
     
     private void showTemp(String line){
-        System.out.println(line);
         Platform.runLater(new Runnable(){
             @Override
             public void run(){
-                //Checks if String is null
-                if(line.contains("%")){
+                
                     //Split string at each comma 
                     String[] dataSplit=line.split(",");
 
-                        temperatureTextArea.setText(dataSplit[0] +"\n"+dataSplit[1] );           
-                }  
+                    temperatureTextArea.setText("\n\n\t "+dataSplit[0] +"\n"+dataSplit[1] );           
+                 
             }
         }); 
     }
