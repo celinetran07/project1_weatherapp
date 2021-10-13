@@ -45,13 +45,15 @@ public class TileScreen extends HBox {
     private static final Logger LOGGER = Logger.getLogger(TileScreen.class.getName());
     
     private TextArea temperatureTextArea;
-
-
         
     private Country[] countries;
     private City[] cities;
 
+    private OpenWeatherAPI api;
+
     public TileScreen() throws IOException {
+        api = new OpenWeatherAPI();
+
         try {
             loadJson();
         } catch(Error e) {
@@ -112,7 +114,13 @@ public class TileScreen extends HBox {
             Country country = countryComboBox.getValue();
             for (City city : this.cities) {
                 if (city.getCountry().equals(country.getCode())) {
-                    System.out.println(city);
+                    if (city.getName().equals("Montréal")) {
+                        try {
+                            api.getWeather(city);
+                        } catch (Exception e) {
+                            System.out.println(e);
+                        }
+                    }
                 }
             }
         });
