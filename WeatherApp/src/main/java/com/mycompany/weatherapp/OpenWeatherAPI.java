@@ -7,16 +7,20 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 
+import com.google.gson.Gson;
+
 
 public class OpenWeatherAPI {
     private String url;
     private String key;
     private HttpClient client;
+    private Gson gson;
 
     public OpenWeatherAPI() {
         url = "https://api.openweathermap.org/data/2.5/onecall?";
         key = "f493a62301c8e3306a57da557e29142b";
         client = HttpClient.newHttpClient(); 
+        gson = new Gson();
     }
 
     public void getWeather(City city) throws IOException, InterruptedException {
@@ -34,6 +38,7 @@ public class OpenWeatherAPI {
 
         HttpResponse<String> response = client.send(request, BodyHandlers.ofString());
 
-        System.out.println(response.body());
+        Forecast forecast = gson.fromJson(response.body(), Forecast.class);
+        System.out.println(forecast.getDaily()[0].getTemp());
     }
 }
