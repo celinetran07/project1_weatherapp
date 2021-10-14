@@ -115,7 +115,7 @@ public class TileScreen extends VBox {
         
         var alertTile = TileBuilder.create()
                 .skinType(SkinType.CUSTOM)
-                .prefSize(350, 300)
+                .prefSize(500, 400)
                 .textSize(TextSize.BIGGER)
                 .title("National Weather Alerts")
                 .graphic(alertVbox)
@@ -130,7 +130,7 @@ public class TileScreen extends VBox {
         VBox textAreaForecastVbox = new VBox(displayForcastHBox);
         var textAreaForecastTile = TileBuilder.create()
                 .skinType(SkinType.CUSTOM)
-                .minSize(350*3,200)
+                .minSize(500*3,300)
                 .textSize(TextSize.BIGGER)
                 .title("Weather Forecast")
                 .textColor(Color.BLACK)
@@ -146,7 +146,7 @@ public class TileScreen extends VBox {
         // Create Clock Tile
         var clockTile = TileBuilder.create()
                 .skinType(SkinType.CLOCK)
-                .prefSize(350, 300)
+                .prefSize(500, 400)
                 .title("Current time")
                 .dateVisible(true)
                 .locale(locale)
@@ -217,7 +217,7 @@ public class TileScreen extends VBox {
         
         var cityTextTile = TileBuilder.create()
             .skinType(SkinType.CUSTOM)
-            .prefSize(350, 300)
+            .prefSize(500, 400)
             .textSize(TextSize.BIGGER)
             .title("Write City name")
             .graphic(cityTextVBox)
@@ -242,7 +242,7 @@ public class TileScreen extends VBox {
         
         var updateTile = TileBuilder.create()
                 .skinType(SkinType.CUSTOM)
-                .prefSize(350, 300)
+                .prefSize(500, 400)
                 .textSize(TextSize.BIGGER)
                 .title("Update Temperature")
                 .graphic(updateButton)
@@ -258,7 +258,7 @@ public class TileScreen extends VBox {
         
         var exitTile = TileBuilder.create()
                 .skinType(SkinType.CUSTOM)
-                .prefSize(350, 300)
+                .prefSize(500, 400)
                 .textSize(TextSize.BIGGER)
                 .title("Quit the application")
                 .graphic(exitButton)
@@ -280,7 +280,7 @@ public class TileScreen extends VBox {
 
         var temperatureTile = TileBuilder.create()
             .skinType(SkinType.CUSTOM)
-            .prefSize(350, 300)
+            .prefSize(500, 400)
             .textSize(TextSize.BIGGER)
             .title("Temperature/Humidity")
             .graphic(textAreaVBox)
@@ -395,7 +395,7 @@ public class TileScreen extends VBox {
                 
                 //String to store output
                 String line = null;
-                
+                int count = 1;
                 try {
                     
                     System.out.println("Temperature will show soon");
@@ -405,14 +405,21 @@ public class TileScreen extends VBox {
                         
                         String newLine = Normalizer.normalize(line, Normalizer.Form.NFKC);
 
-                        Pattern pattern = Pattern.compile("^[A-Za-z0-9_/%/./*:,\\s+]*$");
+                        Pattern pattern = Pattern.compile("^[A-Za-z0-9_/%/./*,\\s+]*$");
 
                         Matcher matcher = pattern.matcher(newLine);
 
-                        if(newLine.contains("%"))
+                        if(matcher.find() && count >= 4)
                         {
+                            System.out.println(newLine);
+                            System.out.println("right");
                             showTemp(newLine);
                         }
+                        else{
+                            System.out.println(newLine);
+                            System.out.println("not right");
+                        }
+                        count++;
                     }
                     
                     if (exit == true) {

@@ -20,7 +20,7 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         TileScreen tileScreen = new TileScreen();
-        var scene = new Scene(tileScreen, 1050, 600);
+        var scene = new Scene(tileScreen, 1500, 1500);
         App.stage= stage;
 
         this.stage.setScene(scene);
