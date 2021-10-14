@@ -9,7 +9,7 @@ import java.net.http.HttpResponse.BodyHandlers;
 
 import com.google.gson.Gson;
 
-
+// OpenWeatherAPI is a wrapper class for the openweatherapi api
 public class OpenWeatherAPI {
     private String url;
     private String key;
@@ -23,7 +23,8 @@ public class OpenWeatherAPI {
         gson = new Gson();
     }
 
-    public void getWeather(City city) throws IOException, InterruptedException {
+    // Gets current & daily forecast
+    public Forecast getForecast(City city) throws IOException, InterruptedException {
         String lat = "lat=" + String.valueOf(city.getCoord().get("lat"));
         String lon = "&lon=" + String.valueOf(city.getCoord().get("lon"));
 
@@ -35,10 +36,13 @@ public class OpenWeatherAPI {
             .header("accept", "application/json")
             .build();
 
-
         HttpResponse<String> response = client.send(request, BodyHandlers.ofString());
 
-        Forecast forecast = gson.fromJson(response.body(), Forecast.class);
-        System.out.println(forecast.getDaily()[0].getTemp());
+        return gson.fromJson(response.body(), Forecast.class);
+    }
+
+    // Gets the Icon url 
+    public void getIcon(String icon) {
+
     }
 }

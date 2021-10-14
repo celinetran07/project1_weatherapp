@@ -116,7 +116,7 @@ public class TileScreen extends HBox {
                 if (city.getCountry().equals(country.getCode())) {
                     if (city.getName().equals("Montréal")) {
                         try {
-                            api.getWeather(city);
+                            api.getForecast(city);
                         } catch (Exception e) {
                             System.out.println(e);
                         }
