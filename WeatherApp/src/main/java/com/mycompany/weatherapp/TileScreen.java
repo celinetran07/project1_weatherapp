@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.util.Locale;
 
 import com.google.gson.Gson;
+import com.mycompany.weatherapp.Forecast.DailyTemperature;
+
 import eu.hansolo.tilesfx.Tile;
 
 import eu.hansolo.tilesfx.TileBuilder;
@@ -16,6 +18,7 @@ import eu.hansolo.tilesfx.Tile.TextSize;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
 import java.text.Normalizer;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -157,6 +160,10 @@ public class TileScreen extends VBox {
         // Create TextField and Choice Box tile
         var cityTextField = new TextField();
 
+        var cityLabel = new Label("Type a city: ");
+        cityLabel.setFont(new Font("Serif", 14));
+        cityLabel.setTextFill(Color.WHITE);
+
         var timeChoice = new ChoiceBox<String>();
         timeChoice.getItems().add("Daily");
         timeChoice.getItems().add("7 Days");
@@ -179,28 +186,28 @@ public class TileScreen extends VBox {
         var choiceBoxFlowPane = new FlowPane(choiceBoxLabel, choiceBoxHBox);
         
         Button submitLocationBtn = new Button("Submit");
-        var cityTextVBox = new VBox(cityTextField, timeLabel, timeChoice, choiceBoxFlowPane, submitLocationBtn);
+        var cityTextVBox = new VBox(choiceBoxFlowPane, cityLabel, cityTextField, timeLabel, timeChoice, submitLocationBtn);
 
         submitLocationBtn.setOnAction((event) -> {
             Country country = countryComboBox.getValue();
             for (City city : this.cities) {
                 if (city.getCountry().equals(country.getCode())) {
-                    if (city.getName().equals("Montréal")) {
+                    if (city.getName().equals(cityTextField.getText())) {
                         try {
-                            getNationalWeatherAlert();
-                            api.getForecast(city);
+                            Forecast forecast = api.getForecast(city);
+
+                            System.out.println(forecast.getAlerts()[0].getDescription());
                             
-//                            if (timeChoice.getValue().equals("Daily")) {
-//                                displayWeeklyForcast();
-//                                choice = 1;
-//                            } 
-//                            else {
-//                                displayDailyForcast();
-//                                choice = 2;
-//                            }
+                            if (timeChoice.getValue() == null) { 
+                                System.out.println("No time selected");
+                            } else if (timeChoice.getValue().equals("Daily")){
+                                displayForecast(forecast, 1);
+                            } else {
+                                displayForecast(forecast, 2);
+                            }
 
                         } catch (Exception e) {
-                            System.out.println(e);
+                            e.printStackTrace();
                         }
                     }
                 }
@@ -297,68 +304,80 @@ public class TileScreen extends VBox {
         this.getChildren().add(tilesColumn3);
         this.setSpacing(3);
     }
-    
-    private void getNationalWeatherAlert() {
-        //check if alert is null, if it isnt show it.
-        if (weather.getAlert() == null) {
+
+    private void displayForecast(Forecast forecast, int time) {
+        if (forecast.getAlerts() == null) {
             textAreaAlert.setText("There is currently no National Weather Alerts");
+        } else {
+            textAreaAlert.setText(forecast.getAlerts()[0].getDescription());
         }
-        else {
-            textAreaAlert.setText(weather.getAlert()[0].getDescription());
+
+        if (time == 1) {
+            showCurrent(forecast);
+        } else {
+            showWeekly(forecast);
+        }
+
+    }
+ 
+    private void showCurrent(Forecast forecast) {
+        this.displayForcastHBox.getChildren().clear();
+
+        createWeatherDay(forecast.getCurrent().getTemp(),
+                         forecast.getCurrent().getWeather()[0].getDescription(),
+                         forecast.getCurrent().getWeather()[0].getIcon(),
+                         "Current Temperature");
+    }
+       
+        /**
+     * Display the weather for the whole week
+     */
+    private void showWeekly(Forecast forecast) {
+        this.displayForcastHBox.getChildren().clear();
+        //Loops through all days, and create a container for each
+        int i = 0;
+        String[] days = new String[]{"Today", "Tomorrow", "2 Days", "3 Days", "4 Days", "5 Days", "6 Day"};
+        for (DailyTemperature daily : forecast.getDaily()) {
+            createWeatherDay(daily.getTemp().get("day"),
+                             daily.getWeather()[0].getDescription(),
+                             daily.getWeather()[0].getIcon(),
+                             days[i]);
+            i++;
         }
     }
-    
-//       private void showDaily() {
-//        this.displayForcastHBox.getChildren().clear();
-//        createWeatherDay(weather.getCurrent().getTemp(),
-//                         weather.getCurrent().getWeather()[0].getDescription(),
-//                         weather.getCurrent().getWeather()[0].getIcon());
-//    }
-//       
-//        /**
-//     * Display the weather for the whole week
-//     */
-//    private void showWeekly() {
-//        this.displayForcastHBox.getChildren().clear();
-//        //Loops through all days, and create a container for each
-//        for (Forecast daily : weather.getDaily()) {
-//            createWeatherDay(daily.getTemp().getDay(),
-//                             daily.getWeather()[0].getDescription(),
-//                             daily.getWeather()[0].getIcon());
-//        }
-//    }
 
-  
-//    private void createWeatherDay(Double temp, String description, String imgId) {
-//        //Label for temperature
-//        Label tempLabel = new Label(convertKelvinToCelsius(temp) + "C°");
-//
-//        //Label for Description
-//        Label descriptionLabel = new Label(description);
-//        descriptionLabel.setWrapText(true);
 
-//        //Image
-//        String imageURL = "http://openweathermap.org/img/wn/" + imgId + "@2x.png";
-//        ImageView iv = new ImageView();
-//        new Thread(() -> {
-//            InputStream imageStream = HTTPURLConnection.sendQueryImage(imageURL);
-//            assert imageStream != null;
-//            iv.setImage(new Image(imageStream));
-//        }).start();
-//
-//        //Adding to the day VBox
-//        day.getChildren().add(tempLabel);
-//        day.getChildren().add(descriptionLabel);
-//        day.getChildren().add(iv);
-//
-//        //Adding to the forecastHBox
-//        this.displayForcastHBox.getChildren().add(day);
-//    }
+    private void createWeatherDay(Double temp, String description, String imgId, String label) {
+        // Name Label
+        Label nameLabel = new Label(label);
+        //Label for temperature
+        Label tempLabel = new Label(convertKelvinToCelsius(temp) + "C°");
+
+        //Label for Description
+        Label descriptionLabel = new Label(description);
+        descriptionLabel.setWrapText(true);
+
+        //Image
+        String imageURL = "http://openweathermap.org/img/wn/" + imgId + "@2x.png";
+        ImageView imageView = new ImageView();
+        imageView.setImage(new Image(imageURL, 100, 0, false, false));
+
+        var day = new VBox();
+
+        //Adding to the day VBox
+        day.getChildren().add(nameLabel);
+        day.getChildren().add(tempLabel);
+        day.getChildren().add(descriptionLabel);
+        day.getChildren().add(imageView);
+
+        //Adding to the forecastHBox
+        this.displayForcastHBox.getChildren().add(day);
+    }
     
-//    //converts temperature in Kelvin to Celsius
-//    private double convertKelvinToCelsius(double num) {
-//        return Math.round((num - 273.15) * 100.0) / 100.0;
-//    }
+    //converts temperature in Kelvin to Celsius
+    private double convertKelvinToCelsius(double num) {
+        return Math.round((num - 273.15) * 100.0) / 100.0;
+    }
 
     
     
@@ -408,10 +427,7 @@ public class TileScreen extends VBox {
         thread.start();
     }
     
-    
-    
-    
-    
+     
     private void showTemp(String line){
         Platform.runLater(new Runnable(){
             @Override
@@ -426,10 +442,7 @@ public class TileScreen extends VBox {
         }); 
     }
 
-    
-    
-    
-    
+     
     private void quitApplication() {
         this.exit = true;
         Platform.exit();

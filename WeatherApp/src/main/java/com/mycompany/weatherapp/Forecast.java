@@ -1,9 +1,38 @@
 package com.mycompany.weatherapp;
 
 import java.util.Map;
-import javafx.scene.control.Alert;
 
 public class Forecast {
+
+    public class Alert {
+        private String sender_name;
+        private String event;
+        private String description;
+
+        public String getSender_name() {
+            return this.sender_name;
+        }
+
+        public void setSender_name(String sender_name) {
+            this.sender_name = sender_name;
+        }
+
+        public String getEvent() {
+            return this.event;
+        }
+
+        public void setEvent(String event) {
+            this.event = event;
+        }
+
+        public String getDescription() {
+            return this.description;
+        }
+
+        public void setDescription(String description) {
+            this.description = description;
+        };
+    }
     
     public class Weather {
         private int id;
@@ -97,10 +126,10 @@ public class Forecast {
         this.daily = daily;
     }
     
-    public Alert[] getAlert(){
+    public Alert[] getAlerts(){
         return alerts; 
     }
-    public void setAlert(Alert[] alert) {
+    public void setAlerts(Alert[] alert) {
         this.alerts = alert;
     }
 }

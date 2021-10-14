@@ -28,7 +28,7 @@ public class OpenWeatherAPI {
         String lat = "lat=" + String.valueOf(city.getCoord().get("lat"));
         String lon = "&lon=" + String.valueOf(city.getCoord().get("lon"));
 
-        URI uri = URI.create(url + lat + lon + "&exclude=minutely,hourly,alerts&appid=" + key);
+        URI uri = URI.create(url + lat + lon + "&exclude=minutely,hourly&appid=" + key);
         System.out.println("Requesting: " + uri.toString());
 
         HttpRequest request = HttpRequest.newBuilder(
