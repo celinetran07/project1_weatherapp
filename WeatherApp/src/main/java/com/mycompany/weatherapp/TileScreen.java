@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.Locale;
 
 import com.google.gson.Gson;
+import eu.hansolo.tilesfx.Tile;
 
 import eu.hansolo.tilesfx.TileBuilder;
 import eu.hansolo.tilesfx.Tile.SkinType;
@@ -35,20 +36,26 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 
 
-public class TileScreen extends HBox {
+public class TileScreen extends VBox {
     
     Process process;
     private boolean exit;
 
     private static SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     
+    
+    //Label to display city search result
+    private Label citySearchResult = new Label();
+    // weather to be shown to user
+    private Forecast weather = null;
+    private TextArea textAreaAlert;
+    private VBox textAreaForecastVbox;
+    
     private static final Logger LOGGER = Logger.getLogger(TileScreen.class.getName());
     
     private TextArea temperatureTextArea;
-        
     private Country[] countries;
     private City[] cities;
-
     private OpenWeatherAPI api;
 
     public TileScreen() throws IOException {
@@ -84,6 +91,48 @@ public class TileScreen extends HBox {
     private void buildScreen() throws IOException {
         var locale = new Locale("en", "CA");
 
+        
+         //tile for weather alerts
+            textAreaAlert = new TextArea();
+            textAreaAlert.setWrapText(true);
+            textAreaAlert.setEditable(false);
+
+            //Change the background and the font color of the TextArea
+            textAreaAlert.setStyle("-fx-control-inner-background: #2A2A2A; "
+                                       + "-fx-text-inner-color: white;"
+                                       + "-fx-text-box-border: transparent;");
+        //Layout to contain the TextArea
+        VBox alertVbox = new VBox(textAreaAlert);
+        
+        var alertTile = TileBuilder.create()
+                .skinType(SkinType.CUSTOM)
+                .prefSize(350, 300)
+                .textSize(TextSize.BIGGER)
+                .title("National Weather Alerts")
+                .graphic(alertVbox)
+                .build();
+
+        
+        
+        
+        
+        //Setup the tile for forecast
+        textAreaForecastVbox = new VBox();
+        var textAreaForecastTile = TileBuilder.create()
+                .skinType(SkinType.CUSTOM)
+                .minSize(350*3,200)
+                .textSize(TextSize.BIGGER)
+                .title("Weather Forecast")
+                .textColor(Color.BLACK)
+                .backgroundColor(Color.ALICEBLUE)
+                .titleColor(Color.BLACK)
+                .graphic(textAreaForecastVbox)
+                .build();
+        
+
+        
+        
+        
         // Create Clock Tile
         var clockTile = TileBuilder.create()
                 .skinType(SkinType.CLOCK)
@@ -93,21 +142,33 @@ public class TileScreen extends HBox {
                 .locale(locale)
                 .running(true)
                 .build();
+        
+       
+        
+        
+        
+        // Create TextField and Choice Box tile
+        var cityTextField = new TextField();
 
+        var timeChoice = new ChoiceBox<String>();
+        timeChoice.getItems().add("Daily");
+        timeChoice.getItems().add("7 Days");
+
+        var timeLabel = new Label("Choose desired display method: ");
+        timeLabel.setFont(new Font("Serif", 14));
+        timeLabel.setTextFill(Color.WHITE);
+      
         // Create City Choice Box Tile
         var countryComboBox = new ComboBox<Country>();
-
         for (Country country : countries) {
             countryComboBox.getItems().add(country);
         }
-
         var choiceBoxLabel = new Label("Choose a Country: ");
         choiceBoxLabel.setTextFill(Color.WHITE);
         choiceBoxLabel.setFont(new Font("Serif", 14));
      
 
         var choiceBoxHBox = new HBox(countryComboBox);
-
         var choiceBoxFlowPane = new FlowPane(choiceBoxLabel, choiceBoxHBox);
 
         countryComboBox.setOnAction((event) -> {
@@ -125,16 +186,23 @@ public class TileScreen extends HBox {
             }
         });
 
-        var cityChoiceTile = TileBuilder.create()
-                .skinType(SkinType.CUSTOM)
-                .prefSize(350, 300)
-                .textSize(TextSize.BIGGER)
-                .graphic(choiceBoxFlowPane)
-                .build();
+        var cityTextVBox = new VBox(cityTextField, timeLabel, timeChoice, choiceBoxFlowPane);
+
+        var cityTextTile = TileBuilder.create()
+            .skinType(SkinType.CUSTOM)
+            .prefSize(350, 300)
+            .textSize(TextSize.BIGGER)
+            .title("Write City name")
+            .graphic(cityTextVBox)
+            .build();
+
         
-        // Create update button
+        
+        
+ 
+        
+        //Create update button
         var updateButton = new Button("Update");
-      
 
         updateButton.setOnAction(e -> {
             var updateDataObj = new UpdateScene();
@@ -154,9 +222,11 @@ public class TileScreen extends HBox {
                 .roundedCorners(false)
                 .build();        
 
-        // Create Exit Button Tile
+        
+        
+        
+        //Create Exit Button Tile
         var exitButton = new Button("Exit");
-
         exitButton.setOnAction(e -> quitApplication());
         
         var exitTile = TileBuilder.create()
@@ -168,17 +238,17 @@ public class TileScreen extends HBox {
                 .roundedCorners(false)
                 .build();
 
+        
+        //Create tile for tempature/humidity reading
         // Create temperature TextArea Tile
         temperatureTextArea = new TextArea();
-
         temperatureTextArea.setEditable(false);
-
         temperatureTextArea.setStyle("-fx-control-inner-background: #2A2A2A; "
         + "-fx-text-inner-color: #1E90FF;"
         + "-fx-text-box-border: transparent;");
 
         temperatureTextArea.setText("Temperature/Humidity will \n be shown soon..");
-        temperatureTextArea.setFont(new Font("Serif", 16));
+        temperatureTextArea.setFont(new Font("Serif", 14));
         VBox textAreaVBox = new VBox(temperatureTextArea);
 
         var temperatureTile = TileBuilder.create()
@@ -189,37 +259,33 @@ public class TileScreen extends HBox {
             .graphic(textAreaVBox)
             .build(); 
         
-        // Create TextField and Choice Box tile
-        var cityTextField = new TextField();
-
-        var timeChoice = new ChoiceBox<String>();
-        timeChoice.getItems().add("Daily");
-        timeChoice.getItems().add("7 Days");
-
-        var timeLabel = new Label("Choose a time duration: ");
-        timeLabel.setFont(new Font("Serif", 16));
-        timeLabel.setTextFill(Color.WHITE);
-
-
-        var cityTextVBox = new VBox(cityTextField, timeLabel, timeChoice);
-
-        var cityTextTile = TileBuilder.create()
-            .skinType(SkinType.CUSTOM)
-            .prefSize(350, 300)
-            .textSize(TextSize.BIGGER)
-            .title("Choose a City")
-            .graphic(cityTextVBox)
-            .build(); 
-
+         
+        
         // Create Columns
-        var tilesColumn1 = new VBox(clockTile, updateTile, exitTile);
-        var tilesColumn2 = new VBox(cityTextTile, exitTile);
-        var tilesColumn3 = new VBox(cityChoiceTile, temperatureTile);
+        var tilesColumn1 = new HBox(clockTile, updateTile, exitTile);
+        tilesColumn1.setSpacing(3);
+        
+        var tilesColumn2 = new HBox(cityTextTile,alertTile,temperatureTile );
+        tilesColumn2.setSpacing(3);
+        
+        var tilesColumn3 = new HBox(textAreaForecastTile);
+        tilesColumn3.setSpacing(3);
         
         // Add to parent
         this.getChildren().add(tilesColumn1);
         this.getChildren().add(tilesColumn2);
         this.getChildren().add(tilesColumn3);
+        this.setSpacing(3);
+    }
+    
+    private void getNationalWeatherAlert() {
+        //check if alert is null, if it isnt show it.
+        if (weather.getAlert() == null) {
+            textAreaAlert.setText("There is currently no National Weather Alert");
+        }
+        else {
+            textAreaAlert.setText(weather.getAlert()[0].getDescription());
+        }
     }
     
     
