@@ -1,6 +1,8 @@
 package com.mycompany.weatherapp;
 
 import java.util.Map;
+import java.util.Date;
+
 
 public class Forecast {
 
@@ -63,7 +65,34 @@ public class Forecast {
     //current weather class
     public class CurrentTemperature {
         private double temp;
+        private long sunrise;
+        private long sunset;
+        private double humidity;
         private Weather[] weather;
+
+        public double getHumidity() {
+            return this.humidity;
+        }
+
+        public void setHumidity(double humidity) {
+            this.humidity = humidity;
+        }
+
+        public long getSunrise() {
+            return this.sunrise;
+        }
+
+        public void setSunrise(long sunrise) {
+            this.sunrise = sunrise;
+        }
+
+        public long getSunset() {
+            return this.sunset;
+        }
+
+        public void setSunset(long sunset) {
+            this.sunset = sunset;
+        }
 
         public double getTemp() {
             return this.temp;
@@ -85,7 +114,43 @@ public class Forecast {
     //7 days tempature class
     public class DailyTemperature {
         private Map<String, Double> temp;
+        private long dt;
+        private long sunset;
+        private long sunrise;
+        private double humidity;
         private Weather[] weather;
+
+        public Date getDt() {
+            return new Date(dt * 1000L);
+        }
+
+        public void setDt(long dt) {
+            this.dt = dt;
+        }
+
+        public Date getSunset() {
+            return new Date(sunset * 1000L);
+        }
+
+        public void setSunset(long sunset) {
+            this.sunset = sunset;
+        }
+
+        public long getSunrise() {
+            return this.sunrise;
+        }
+
+        public void setSunrise(long sunrise) {
+            this.sunrise = sunrise;
+        }
+
+        public double getHumidity() {
+            return this.humidity;
+        }
+
+        public void setHumidity(double humidity) {
+            this.humidity = humidity;
+        }
 
         public Map<String, Double> getTemp() {
             return this.temp;

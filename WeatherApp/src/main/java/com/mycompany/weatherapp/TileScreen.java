@@ -29,11 +29,13 @@ import java.util.regex.Pattern;
 import javafx.application.Platform;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -50,6 +52,8 @@ public class TileScreen extends VBox {
     private boolean exit;
 
     private static SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+    private static SimpleDateFormat dFormat = new SimpleDateFormat("E MMMM, dd");
+    private static SimpleDateFormat tFormat = new SimpleDateFormat("HH:mm:ss");
     
     
     //Label to display city search result
@@ -120,11 +124,7 @@ public class TileScreen extends VBox {
                 .title("National Weather Alerts")
                 .graphic(alertVbox)
                 .build();
-
-        
-        
-        
-        
+ 
         //Setup the tile for forecast
         displayForcastHBox = new HBox();
         VBox textAreaForecastVbox = new VBox(displayForcastHBox);
@@ -138,11 +138,7 @@ public class TileScreen extends VBox {
                 .titleColor(Color.BLACK)
                 .graphic(textAreaForecastVbox)
                 .build();
-        
-
-        
-        
-        
+     
         // Create Clock Tile
         var clockTile = TileBuilder.create()
                 .skinType(SkinType.CLOCK)
@@ -152,11 +148,7 @@ public class TileScreen extends VBox {
                 .locale(locale)
                 .running(true)
                 .build();
-        
-       
-        
-        
-        
+             
         // Create TextField and Choice Box tile
         var cityTextField = new TextField();
 
@@ -190,27 +182,33 @@ public class TileScreen extends VBox {
 
         submitLocationBtn.setOnAction((event) -> {
             Country country = countryComboBox.getValue();
-            for (City city : this.cities) {
-                if (city.getCountry().equals(country.getCode())) {
-                    if (city.getName().equals(cityTextField.getText())) {
-                        try {
-                            Forecast forecast = api.getForecast(city);
-
-                            System.out.println(forecast.getAlerts()[0].getDescription());
+            if (country != null) {
+                for (City city : this.cities) {
+                    if (city.getCountry().equals(country.getCode())) {
+                        if (city.getName().equals(cityTextField.getText())) {
+                            Forecast forecast = null;
+                            try {
+                                forecast = api.getForecast(city);
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                                new Alert(AlertType.ERROR, "There was an error retrieving data from the API").showAndWait();
+                            }
                             
-                            if (timeChoice.getValue() == null) { 
-                                System.out.println("No time selected");
-                            } else if (timeChoice.getValue().equals("Daily")){
-                                displayForecast(forecast, 1);
-                            } else {
-                                displayForecast(forecast, 2);
+                            if (forecast != null) {
+                                if (timeChoice.getValue() == null) { 
+                                    new Alert(AlertType.ERROR, "The duration field is required").showAndWait();
+                                } else if (timeChoice.getValue().equals("Daily")){
+                                    displayForecast(forecast, 1);
+                                } else {
+                                    displayForecast(forecast, 2);
+                                }
                             }
 
-                        } catch (Exception e) {
-                            e.printStackTrace();
                         }
                     }
                 }
+            } else {
+                new Alert(AlertType.ERROR, "The Country field is required").showAndWait();
             }
         });
        
@@ -223,10 +221,7 @@ public class TileScreen extends VBox {
             .graphic(cityTextVBox)
             .build();
 
-        
-        
-        
- 
+         
         
         //Create update button
         var updateButton = new Button("Update");
@@ -282,7 +277,7 @@ public class TileScreen extends VBox {
             .skinType(SkinType.CUSTOM)
             .prefSize(500, 400)
             .textSize(TextSize.BIGGER)
-            .title("Temperature/Humidity")
+            .title("Sensor Temperature/Humidity")
             .graphic(textAreaVBox)
             .build(); 
         
@@ -324,34 +319,34 @@ public class TileScreen extends VBox {
         this.displayForcastHBox.getChildren().clear();
 
         createWeatherDay(forecast.getCurrent().getTemp(),
+                         forecast.getCurrent().getHumidity(),
                          forecast.getCurrent().getWeather()[0].getDescription(),
                          forecast.getCurrent().getWeather()[0].getIcon(),
                          "Current Temperature");
     }
        
-        /**
+    /**
      * Display the weather for the whole week
      */
     private void showWeekly(Forecast forecast) {
         this.displayForcastHBox.getChildren().clear();
         //Loops through all days, and create a container for each
-        int i = 0;
-        String[] days = new String[]{"Today", "Tomorrow", "2 Days", "3 Days", "4 Days", "5 Days", "6 Day"};
         for (DailyTemperature daily : forecast.getDaily()) {
             createWeatherDay(daily.getTemp().get("day"),
-                             daily.getWeather()[0].getDescription(),
-                             daily.getWeather()[0].getIcon(),
-                             days[i]);
-            i++;
+                            daily.getHumidity(),
+                            daily.getWeather()[0].getDescription(),
+                            daily.getWeather()[0].getIcon(),
+                            dFormat.format(daily.getDt()).toString());
         }
     }
 
 
-    private void createWeatherDay(Double temp, String description, String imgId, String label) {
+    private void createWeatherDay(double temp, double humidity, String description, String imgId, String label) {
         // Name Label
         Label nameLabel = new Label(label);
         //Label for temperature
-        Label tempLabel = new Label(convertKelvinToCelsius(temp) + "C°");
+        Label tempLabel = new Label("Temperature: " + convertKelvinToCelsius(temp) + "C°");
+        Label humidityLabel = new Label("Humidity: " + humidity + "%");
 
         //Label for Description
         Label descriptionLabel = new Label(description);
@@ -367,6 +362,7 @@ public class TileScreen extends VBox {
         //Adding to the day VBox
         day.getChildren().add(nameLabel);
         day.getChildren().add(tempLabel);
+        day.getChildren().add(humidityLabel);
         day.getChildren().add(descriptionLabel);
         day.getChildren().add(imageView);
 
@@ -438,13 +434,11 @@ public class TileScreen extends VBox {
     private void showTemp(String line){
         Platform.runLater(new Runnable(){
             @Override
-            public void run(){
-                
-                    //Split string at each comma 
-                    String[] dataSplit=line.split(",");
+            public void run(){ 
+                //Split string at each comma 
+                String[] dataSplit=line.split(",");
 
-                    temperatureTextArea.setText("\n\n\t "+dataSplit[0] +"\n"+dataSplit[1] );           
-                 
+                temperatureTextArea.setText("\n\n\t "+dataSplit[0] +"\n"+dataSplit[1] );
             }
         }); 
     }
