@@ -437,6 +437,10 @@ public class TileScreen extends VBox {
             public void run(){ 
                 //Split string at each comma 
                 String[] dataSplit=line.split(",");
+                System.out.println("1-"+dataSplit[0]);
+                System.out.println("2-"+dataSplit[1]);
+
+                
 
                 temperatureTextArea.setText("\n\n\t "+dataSplit[0] +"\n"+dataSplit[1] );
             }
