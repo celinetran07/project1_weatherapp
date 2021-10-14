@@ -387,7 +387,6 @@ public class TileScreen extends VBox {
             public void run() {
 
                 BufferedReader input = new BufferedReader(new InputStreamReader(process.getInputStream()));
-                StringBuilder stBuilder=new StringBuilder();
                 
                 //String to store output
                 String line = null;
@@ -407,14 +406,10 @@ public class TileScreen extends VBox {
 
                         if(matcher.find() && count >= 4)
                         {
-                            System.out.println(newLine);
-                            System.out.println("right");
+               
                             showTemp(newLine);
                         }
-                        else{
-                            System.out.println(newLine);
-                            System.out.println("not right");
-                        }
+  
                         count++;
                     }
                     
@@ -434,16 +429,20 @@ public class TileScreen extends VBox {
     private void showTemp(String line){
         Platform.runLater(new Runnable(){
             @Override
-            public void run(){ 
+            public void run(){
+                
+                if(line.contains("Humidity")){
+
                 //Split string at each comma 
                 String[] dataSplit=line.split(",");
-                System.out.println("1-"+dataSplit[0]);
-                System.out.println("2-"+dataSplit[1]);
 
+                temperatureTextArea.setText("\n\n\t "+dataSplit[0] +"\n\n"+dataSplit[1] );
+
+                }
+
+                }
                 
-
-                temperatureTextArea.setText("\n\n\t "+dataSplit[0] +"\n"+dataSplit[1] );
-            }
+            
         }); 
     }
 
