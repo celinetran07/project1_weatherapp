@@ -8,6 +8,7 @@ public class Forecast {
     public class Weather {
         private int id;
         private String icon;
+        private String description;
         
         public int getId() {
             return this.id;
@@ -24,6 +25,9 @@ public class Forecast {
         public void setIcon(String icon) {
             this.icon = icon;
         }
+        
+        public String getDescription() { return description; }
+        public void setDescription(String value) { this.description = value; }
 
     }
 
