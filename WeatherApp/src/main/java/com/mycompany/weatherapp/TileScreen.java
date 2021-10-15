@@ -247,11 +247,35 @@ public class TileScreen extends VBox {
      */
     private Tile configLocationTile() {
         // Creates TextField and Choice Box tile
-        var cityTextField = new TextField();
+
+        // Creates City Choice Box Tile
+        var countryComboBox = new ComboBox < City > ();
+        var choiceBoxLabel = new Label("Choose a Country: ");
+        choiceBoxLabel.setTextFill(Color.WHITE);
+        choiceBoxLabel.setFont(new Font("Serif", 14));
 
         var cityLabel = new Label("Type a city: ");
         cityLabel.setFont(new Font("Serif", 14));
         cityLabel.setTextFill(Color.WHITE);
+
+        var cityTextField = new TextField();
+
+        var submitCityButton = new Button("Search");
+        submitCityButton.setOnAction((event) -> {
+            countryComboBox.getSelectionModel().clearSelection();
+            countryComboBox.getItems().clear();
+
+            var cityName = cityTextField.getText().toLowerCase();
+
+            for (City city : this.cities) {
+                if (cityName.equals(city.getName().toLowerCase())) {
+
+                    countryComboBox.getItems().add(city);
+                }
+            }
+        });
+
+        var cityHbox = new HBox(cityTextField, submitCityButton);
 
         var timeChoice = new ChoiceBox < String > ();
         timeChoice.getItems().add("Daily");
@@ -261,46 +285,31 @@ public class TileScreen extends VBox {
         timeLabel.setFont(new Font("Serif", 14));
         timeLabel.setTextFill(Color.WHITE);
 
-        // Creates City Choice Box Tile
-        var countryComboBox = new ComboBox < Country > ();
-        for (Country country: countries) {
-            countryComboBox.getItems().add(country);
-        }
-        var choiceBoxLabel = new Label("Choose a Country: ");
-        choiceBoxLabel.setTextFill(Color.WHITE);
-        choiceBoxLabel.setFont(new Font("Serif", 14));
 
         var choiceBoxHBox = new HBox(countryComboBox);
         var choiceBoxFlowPane = new FlowPane(choiceBoxLabel, choiceBoxHBox);
 
         Button submitLocationBtn = new Button("Submit");
-        var cityTextVBox = new VBox(choiceBoxFlowPane, cityLabel, cityTextField, timeLabel, timeChoice, submitLocationBtn);
+        var cityTextVBox = new VBox(cityLabel, cityHbox, choiceBoxFlowPane, timeLabel, timeChoice, submitLocationBtn);
 
         submitLocationBtn.setOnAction((event) -> {
-            Country country = countryComboBox.getValue();
-            if (country != null) {
-                for (City city: this.cities) {
-                    if (city.getCountry().equals(country.getCode())) {
-                        if (city.getName().equals(cityTextField.getText())) {
-                            Forecast forecast = null;
-                            try {
-                                forecast = api.getForecast(city);
-                            } catch (Exception e) {
-                                e.printStackTrace();
-                                new Alert(Alert.AlertType.ERROR, "There was an error retrieving data from the API").showAndWait();
-                            }
+            City city = countryComboBox.getValue();
+            if (city != null) {
+                Forecast forecast = null;
+                try {
+                    forecast = api.getForecast(city);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    new Alert(Alert.AlertType.ERROR, "There was an error retrieving data from the API").showAndWait();
+                }
 
-                            if (forecast != null) {
-                                if (timeChoice.getValue() == null) {
-                                    new Alert(Alert.AlertType.ERROR, "The duration field is required").showAndWait();
-                                } else if (timeChoice.getValue().equals("Daily")) {
-                                    displayForecast(forecast, 1);
-                                } else {
-                                    displayForecast(forecast, 2);
-                                }
-                            }
-
-                        }
+                if (forecast != null) {
+                    if (timeChoice.getValue() == null) {
+                        new Alert(Alert.AlertType.ERROR, "The duration field is required").showAndWait();
+                    } else if (timeChoice.getValue().equals("Daily")) {
+                        displayForecast(forecast, 1);
+                    } else {
+                        displayForecast(forecast, 2);
                     }
                 }
             } else {
@@ -313,7 +322,7 @@ public class TileScreen extends VBox {
             .skinType(SkinType.CUSTOM)
             .prefSize(width, height)
             .textSize(TextSize.BIGGER)
-            .title("Write City name")
+            .title("City Weather")
             .graphic(cityTextVBox)
             .build();
 
