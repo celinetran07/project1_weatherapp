@@ -209,7 +209,6 @@ public class TileScreen extends VBox {
             .textSize(TextSize.BIGGER)
             .title("Update Temperature")
             .graphic(updateButton)
-            .roundedCorners(false)
             .build();
 
         return updateTile;
@@ -236,7 +235,6 @@ public class TileScreen extends VBox {
             .textSize(TextSize.BIGGER)
             .title("Quit the application")
             .graphic(exitButton)
-            .roundedCorners(false)
             .build();
 
         return exitTile;
@@ -333,7 +331,7 @@ public class TileScreen extends VBox {
     private Tile configWeatherAlertTile() {
         // Configures the alert text area
         textAreaAlert = new TextArea();
-        textAreaAlert.setWrapText(true);
+        //textAreaAlert.setWrapText(true);
         textAreaAlert.setEditable(false);
 
         // Changes the background and the font color of the TextArea
@@ -405,11 +403,11 @@ public class TileScreen extends VBox {
         // Builds the forecast tile.
         var forecastTile = TileBuilder.create()
             .skinType(SkinType.CUSTOM)
-            .minSize(width * 3, 300)
+            .minSize(width * 3, height-50)
             .textSize(TextSize.BIGGER)
             .title("Weather Forecast")
             .textColor(Color.BLACK)
-            .backgroundColor(Color.ALICEBLUE)
+            .backgroundColor(Color.LIGHTGREEN)
             .titleColor(Color.BLACK)
             .graphic(textAreaForecastVbox)
             .build();
@@ -490,11 +488,11 @@ public class TileScreen extends VBox {
     private void createForecast(double temp, double humidity, String description, String imgId, String label) {
         // Name Labels for each parameter
         Label nameLabel = new Label(label);
-        Label tempLabel = new Label("Temperature: " + convertToCelsius(temp) + "C�");
+        Label tempLabel = new Label("Temperature: " + convertToCelsius(temp) + "C°");
         Label humidityLabel = new Label("Humidity: " + humidity + "%");
         Label descriptionLabel = new Label(description);
         
-        // Styling
+        
         descriptionLabel.setWrapText(true);
 
         // Image configuration
@@ -502,16 +500,25 @@ public class TileScreen extends VBox {
         ImageView imageView = new ImageView();
         imageView.setImage(new Image(imageURL, 100, 0, false, false));
 
-        var day = new VBox();
-        // Adding labels to the day VBox layout
-        day.getChildren().add(nameLabel);
-        day.getChildren().add(tempLabel);
-        day.getChildren().add(humidityLabel);
-        day.getChildren().add(descriptionLabel);
-        day.getChildren().add(imageView);
+        var dayBox = new VBox();
+        
+        // Styling
+        dayBox.setAlignment(Pos.CENTER);
+        dayBox.setPrefWidth(165);
+        dayBox.setPrefHeight(450);
+        dayBox.setStyle("-fx-border-insets: 5;"
+                + "-fx-border-radius: 5;"
+                + "-fx-border-color: #999999;");
+        
+        // Adds labels to VBox layout
+        dayBox.getChildren().add(nameLabel);
+        dayBox.getChildren().add(tempLabel);
+        dayBox.getChildren().add(humidityLabel);
+        dayBox.getChildren().add(descriptionLabel);
+        dayBox.getChildren().add(imageView);
 
-        // Adding to the forecastHBox
-        this.displayForcastHBox.getChildren().add(day);
+        //
+        this.displayForcastHBox.getChildren().add(dayBox);
     }
 
      /**
