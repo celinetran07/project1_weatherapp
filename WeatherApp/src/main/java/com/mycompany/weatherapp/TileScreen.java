@@ -457,10 +457,14 @@ public class TileScreen extends VBox {
         
         // Creates a container for the current day 
         createForecast(forecast.getCurrent().getTemp(),
+            forecast.getCurrent().getFeels_like(),
             forecast.getCurrent().getHumidity(),
             forecast.getCurrent().getWeather()[0].getDescription(),
             forecast.getCurrent().getWeather()[0].getIcon(),
-            "Current Temperature");
+            "Current Temperature",
+            forecast.getCurrent().getWind_speed(),
+            forecast.getCurrent().getSunrise(),
+            forecast.getCurrent().getSunset());
     }
 
     
@@ -476,10 +480,14 @@ public class TileScreen extends VBox {
         // Loops through everyday of the week and creates a container for each of them
         for (Forecast.DailyTemperature daily: forecast.getDaily()) {
             createForecast(daily.getTemp().get("day"),
+                daily.getFeels_like().get("day"),
                 daily.getHumidity(),
                 daily.getWeather()[0].getDescription(),
                 daily.getWeather()[0].getIcon(),
-                dFormat.format(daily.getDt()).toString());
+                dFormat.format(daily.getDt()).toString(),
+                daily.getWind_speed(),
+                daily.getSunrise(),
+                daily.getSunset());
         }
     }
 
@@ -488,17 +496,25 @@ public class TileScreen extends VBox {
      * Creates the weather forecast using the passed in parameters.
      * 
      * @param temp Weather temperature.
+     * @param feels_like Feels like temperature.
      * @param humidity Weather humidity.
      * @param description Description of the weather.
      * @param imgId Image icon corresponding to its forecast.
      * @param label Weather name label.
+     * @param wind wind speed label.
+     * @param sunrise sunrise label.
+     * @param sunset susnset label.
      */
-    private void createForecast(double temp, double humidity, String description, String imgId, String label) {
+    private void createForecast(double temp, double feels_like, double humidity, String description, String imgId, String label, double wind, Date sunrise, Date sunset) {
         // Name Labels for each parameter
         Label nameLabel = new Label(label);
         Label tempLabel = new Label("Temperature: " + convertToCelsius(temp) + "C°");
+        Label feelsLikeLabel = new Label("Feels like: " + convertToCelsius(temp) + "C°");
         Label humidityLabel = new Label("Humidity: " + humidity + "%");
         Label descriptionLabel = new Label(description);
+        Label windSpeedlabel = new Label("Wind: " + wind + " m/s");
+        Label sunriseLabel = new Label("Sunrise: " + tFormat.format(sunrise));
+        Label sunsetLabel = new Label("Sunset: " + tFormat.format(sunset));
         
         
         descriptionLabel.setWrapText(true);
@@ -522,8 +538,12 @@ public class TileScreen extends VBox {
         dayBox.getChildren().add(imageView);
         dayBox.getChildren().add(nameLabel);
         dayBox.getChildren().add(tempLabel);
+        dayBox.getChildren().add(feelsLikeLabel);
         dayBox.getChildren().add(humidityLabel);
         dayBox.getChildren().add(descriptionLabel);
+        dayBox.getChildren().add(windSpeedlabel);
+        dayBox.getChildren().add(sunriseLabel);
+        dayBox.getChildren().add(sunsetLabel);
         
 
         //

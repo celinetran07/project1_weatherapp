@@ -68,11 +68,32 @@ public class Forecast {
     //current weather class
     public class CurrentTemperature {
         private double temp;
+        private double feels_like;
+        private double wind_speed;
+ 
         private long sunrise;
         private long sunset;
         private double humidity;
         private Weather[] weather;
+        
+        
+        public double getWind_speed() {
+            return this.wind_speed;
+        }
 
+        public void setWind_speed(double wind_speed) {
+            this.wind_speed = wind_speed;
+        }
+
+        public double getFeels_like() {
+            return this.feels_like;
+        }
+
+        public void setFeels_like(double feels_like) {
+            this.feels_like = feels_like;
+        }
+
+ 
         public double getHumidity() {
             return this.humidity;
         }
@@ -81,16 +102,16 @@ public class Forecast {
             this.humidity = humidity;
         }
 
-        public long getSunrise() {
-            return this.sunrise;
+        public Date getSunrise() {
+            return new Date(this.sunrise * 1000L);
         }
 
         public void setSunrise(long sunrise) {
             this.sunrise = sunrise;
         }
 
-        public long getSunset() {
-            return this.sunset;
+        public Date getSunset() {
+            return new Date(this.sunset * 1000L);
         }
 
         public void setSunset(long sunset) {
@@ -117,12 +138,23 @@ public class Forecast {
     //7 days tempature class
     public class DailyTemperature {
         private Map<String, Double> temp;
+        private Map<String, Double> feels_like;
+        private double wind_speed;
         private long dt;
         private long sunset;
         private long sunrise;
         private double humidity;
         private Weather[] weather;
 
+        public double getWind_speed() {
+            return this.wind_speed;
+        }
+
+        public void setWind_speed(double wind_speed) {
+            this.wind_speed = wind_speed;
+        }
+
+ 
         public Date getDt() {
             return new Date(dt * 1000L);
         }
@@ -139,8 +171,8 @@ public class Forecast {
             this.sunset = sunset;
         }
 
-        public long getSunrise() {
-            return this.sunrise;
+        public Date getSunrise() {
+            return new Date(sunrise * 1000L);
         }
 
         public void setSunrise(long sunrise) {
@@ -162,6 +194,14 @@ public class Forecast {
         public void setTemp(Map<String, Double> temp)
         {
             this.temp = temp;
+        }
+
+        public Map<String, Double> getFeels_like() {
+            return this.feels_like;
+        }
+    
+        public void setFeels_like(Map<String, Double> feels_like) {
+            this.feels_like = feels_like;
         }
 
         public Weather[] getWeather() {
