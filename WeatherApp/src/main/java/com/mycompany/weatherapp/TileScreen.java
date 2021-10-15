@@ -6,12 +6,9 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
-
 import com.google.gson.Gson;
 import com.mycompany.weatherapp.Forecast.DailyTemperature;
-
 import eu.hansolo.tilesfx.Tile;
-
 import eu.hansolo.tilesfx.TileBuilder;
 import eu.hansolo.tilesfx.Tile.SkinType;
 import eu.hansolo.tilesfx.Tile.TextSize;
@@ -123,7 +120,7 @@ public class TileScreen extends VBox {
      * @throws java.io.IOException  
      */
     private void buildScreen() throws IOException {
-        //Call the tile methods and assign to variable
+        // Call the tile methods and assign to variable
         var clockTile = configClockTile();
         var updateTile = configUpdateTile();
         var exitTile = configExitTile();
@@ -132,27 +129,33 @@ public class TileScreen extends VBox {
         var temperatureTile = configTemperatureTile();
         var forecastTile = configForecastTile();
 
-        // Create first column 
-        var tilesColumn1 = new HBox(clockTile, updateTile, exitTile);
-        tilesColumn1.setSpacing(3);
+        // Assign tiles to their respective columns 
+        // First row
+        var tileRow1 = new HBox(clockTile, updateTile, exitTile);
+        tileRow1.setSpacing(3);
+        // Second row
+        var tileRow2 = new HBox(locationTile, weatherAlertTile, temperatureTile);
+        tileRow2.setSpacing(3);
+        // Last row
+        var tileRow3 = new HBox(forecastTile);
+        tileRow3.setSpacing(3);
 
-        var tilesColumn2 = new HBox(locationTile, weatherAlertTile, temperatureTile);
-        tilesColumn2.setSpacing(3);
-
-        var tilesColumn3 = new HBox(forecastTile);
-        tilesColumn3.setSpacing(3);
-
-        // Add to parent
-        this.getChildren().add(tilesColumn1);
-        this.getChildren().add(tilesColumn2);
-        this.getChildren().add(tilesColumn3);
+        // Add tiles to parent HBox
+        this.getChildren().add(tileRow1);
+        this.getChildren().add(tileRow2);
+        this.getChildren().add(tileRow3);
         this.setSpacing(3);
     }
 
+    /**
+     *
+     * Method builds the clock tile.
+     * @return The created clock tile
+     */
     private Tile configClockTile() {
         // Define our local setting (used by the clock)
         var locale = new Locale("en", "CA");
-        // Create Clock Tile
+        // Build Clock Tile
         var clockTile = TileBuilder.create()
             .skinType(SkinType.CLOCK)
             .prefSize(500, 400)
@@ -161,13 +164,19 @@ public class TileScreen extends VBox {
             .locale(locale)
             .running(true)
             .build();
+        
         return clockTile;
     }
 
+    /**
+     *
+     * Method builds the update tile.
+     * @return The created update tile
+     */
     private Tile configUpdateTile() {
-        //Create update button
+        // Create update button
         var updateButton = new Button("Update");
-
+        // Listens to button click to updates the tempature and forcast when update button 
         updateButton.setOnAction(e -> {
             var updateDataObj = new UpdateScene();
             try {
@@ -176,7 +185,7 @@ public class TileScreen extends VBox {
                 Logger.getLogger(TileScreen.class.getName()).log(Level.SEVERE, null, ex);
             }
         });
-
+        // Build the update tile 
         var updateTile = TileBuilder.create()
             .skinType(SkinType.CUSTOM)
             .prefSize(500, 400)
@@ -189,11 +198,18 @@ public class TileScreen extends VBox {
         return updateTile;
     }
 
+    /**
+     *
+     * Method builds the exit tile.
+     * @return The created exit tile
+     */
     private Tile configExitTile() {
-        //Create Exit Button Tile
+        //Create Exit Button 
         var exitButton = new Button("Exit");
+        //When the button is clicked, calls the method that quits the application
         exitButton.setOnAction(e -> quitApplication());
-
+        
+        //Build the exit tile
         var exitTile = TileBuilder.create()
             .skinType(SkinType.CUSTOM)
             .prefSize(500, 400)
@@ -206,6 +222,11 @@ public class TileScreen extends VBox {
         return exitTile;
     }
 
+    /**
+     *
+     * Method builds the location tile.
+     * @return The created location tile
+     */
     private Tile configLocationTile() {
         // Create TextField and Choice Box tile
         var cityTextField = new TextField();
@@ -282,7 +303,7 @@ public class TileScreen extends VBox {
 
     /**
      *
-     * Method create tile for weather alerts
+     * Method creates tile for weather alerts
      * @return The created alert tile 
      */
     private Tile configWeatherAlertTile() {
@@ -309,6 +330,11 @@ public class TileScreen extends VBox {
         return alertTile;
     }
 
+    /**
+     *
+     * Method creates tile for ambient temperature.
+     * @return The created temperature tile 
+     */
     private Tile configTemperatureTile() {
         //Create tile for tempature/humidity reading
         // Create temperature TextArea Tile
@@ -335,8 +361,8 @@ public class TileScreen extends VBox {
 
     /**
      *
-     * Method create tile for weather alerts
-     * @return The created alert tile 
+     * Method create tile for the forecast
+     * @return The created forecast tile 
      */
     private Tile configForecastTile() {
         //Setup the tile for forecast
@@ -355,6 +381,11 @@ public class TileScreen extends VBox {
         return forecastTile;
     }
 
+    /**
+     *
+     * Method create tile for weather alerts
+     * @return The created alert tile 
+     */
     private void displayForecast(Forecast forecast, int time) {
         if (forecast.getAlerts() == null) {
             textAreaAlert.setText("There is currently no National Weather Alerts");
@@ -369,7 +400,11 @@ public class TileScreen extends VBox {
         }
 
     }
-
+    /**
+     *
+     * Method create tile for weather alerts
+     * @return The created alert tile 
+     */
     private void displayCurrent(Forecast forecast) {
         this.displayForcastHBox.getChildren().clear();
 
@@ -380,8 +415,11 @@ public class TileScreen extends VBox {
             "Current Temperature");
     }
 
+    
     /**
-     * Display the weather for the whole week
+     *
+     * Method displays the weather for the whole week
+     * @return The created alert tile 
      */
     private void displayWeekly(Forecast forecast) {
         this.displayForcastHBox.getChildren().clear();
@@ -395,6 +433,11 @@ public class TileScreen extends VBox {
         }
     }
 
+     /**
+     *
+     * Method displays the weather for the whole week
+     * @return The created alert tile 
+     */
     private void createForecast(double temp, double humidity, String description, String imgId, String label) {
         // Name Label
         Label nameLabel = new Label(label);
@@ -424,11 +467,20 @@ public class TileScreen extends VBox {
         this.displayForcastHBox.getChildren().add(day);
     }
 
-    //converts temperature in Kelvin to Celsius
+     /**
+     *
+     * Method converts temperature in Kelvin to Celsius.
+     * @return The created alert tile 
+     */
     private double convertToCelsius(double num) {
         return Math.round((num - 273.15) * 100.0) / 100.0;
     }
 
+    /**
+     *
+     * Method converts temperature in Kelvin to Celsius.
+     * @return The created alert tile 
+     */
     private void getTemp() {
         //Initialize the variable that indicates when the thread must stop
         exit = false;
@@ -474,7 +526,13 @@ public class TileScreen extends VBox {
         };
         thread.start();
     }
-
+    
+    
+    /**
+     *
+     * Method converts temperature in Kelvin to Celsius.
+     * @return The created alert tile 
+     */
     private void showTemp(String line) {
         Platform.runLater(new Runnable() {
             @Override
@@ -494,6 +552,11 @@ public class TileScreen extends VBox {
         });
     }
 
+    /**
+     *
+     *Stops the threads and close the application
+     * @param outputLine the line from the joystick output 
+     */
     private void quitApplication() {
         this.exit = true;
         Platform.exit();

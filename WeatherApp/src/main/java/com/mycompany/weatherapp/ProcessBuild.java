@@ -14,14 +14,20 @@ import java.io.IOException;
 public class ProcessBuild {
     
     private final ProcessBuilder builder;
-     
-
+    
+     /**
+     * The constructor to execute Python command takes a String
+     */
     public ProcessBuild(String file) {
         this.builder = new ProcessBuilder();
         this.builder.command(file);
      }
     
-    
+    /**
+     * Start the process and get the output
+     * @return the process
+     * @throws java.io.IOException 
+     */
     public Process getProcess() throws IOException {
         var process = this.builder.start(); 
         return process;
