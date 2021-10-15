@@ -46,62 +46,73 @@ import javafx.scene.text.Font;
  * @author Sergio Segrera   
  * @author Caelan Witter
  * @author Celine Tran
- * Some code were taken from the example file written by Carlton Davis and modified.
+ * Some code were taken from the example code written by Carlton Davis and modified.
+ */
+
+/**
+ * Class to Create the project GUI with the help of TilesFX library
  */
 public class TileScreen extends VBox {
-    //Create process variable
+    // Create process variable
     Process process;
-    //Boolean used to indicate when the thread must be stopped
+    // Boolean used to indicate when the thread must be stopped
     private boolean exit;
-    //Creates a logger 
+    // Creates a logger 
     private static final Logger LOGGER = Logger.getLogger(TileScreen.class.getName());
 
-    //Dates
+    // Dates
     private static SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     private static SimpleDateFormat dFormat = new SimpleDateFormat("E MMMM, dd");
     private static SimpleDateFormat tFormat = new SimpleDateFormat("HH:mm:ss");
 
-    //Global variables accessed in multiple methods
+    // Global variables accessed in multiple methods
     private TextArea textAreaAlert;
     private TextArea temperatureTextArea;
     private HBox displayForcastHBox;
 
-    //Variable for weather forecast
+    // Variable for weather forecast
     private Country[] countries;
     private City[] cities;
     private OpenWeatherAPI api;
 
+    //Provides default size for the width and height of tiles
+    private final int width = 500;
+    private final int height = 400;
+    
+    
     /**
      *
-     * The constructor
+     * Constructor for the TileScreen class.
+     * 
      * @throws java.io.IOException
      */
     public TileScreen() throws IOException {
-        //Stores API in a variable
+        // Stores API in a variable
         api = new OpenWeatherAPI();
 
-        //Loads json in try catch 
+        // Loads json in try catch 
         try {
             loadJson();
         } catch (Error e) {
             System.out.println(e);
         }
         
-        //Builds the screen
+        // Builds the screen
         this.buildScreen();
 
-        //Create Process Builder object used to run the external command
+        // Creates Process Builder object used to run the external command
         String cmd = "src/main/Cpp/DHT11";
         var theProcess = new ProcessBuild(cmd);
         this.process = theProcess.getProcess();
 
-        //Call this method to get ambiant tempature
+        // Calls this method to get ambiant tempature
         this.getTemp();
     }
 
     /**
      *
-     * Method that reads city and country JSON file and loads it.
+     * Reads city and country JSON files and assigns them to previously created variables.
+     * 
      * @throws java.io.FileNotFoundException  
      */
     private void loadJson() throws FileNotFoundException {
@@ -116,11 +127,12 @@ public class TileScreen extends VBox {
 
     /**
      *
-     * Method builds the screen of GUI by calling methods to create the tiles.
+     * Builds the screen of GUI by calling methods to create the tiles.
+     * 
      * @throws java.io.IOException  
      */
     private void buildScreen() throws IOException {
-        // Call the tile methods and assign to variable
+        // Calls the tile methods and assign to variable
         var clockTile = configClockTile();
         var updateTile = configUpdateTile();
         var exitTile = configExitTile();
@@ -129,7 +141,7 @@ public class TileScreen extends VBox {
         var temperatureTile = configTemperatureTile();
         var forecastTile = configForecastTile();
 
-        // Assign tiles to their respective columns 
+        // Assigns tiles to their respective columns 
         // First row
         var tileRow1 = new HBox(clockTile, updateTile, exitTile);
         tileRow1.setSpacing(3);
@@ -140,7 +152,7 @@ public class TileScreen extends VBox {
         var tileRow3 = new HBox(forecastTile);
         tileRow3.setSpacing(3);
 
-        // Add tiles to parent HBox
+        // Adds tiles to parent HBox
         this.getChildren().add(tileRow1);
         this.getChildren().add(tileRow2);
         this.getChildren().add(tileRow3);
@@ -149,16 +161,19 @@ public class TileScreen extends VBox {
 
     /**
      *
-     * Method builds the clock tile.
-     * @return The created clock tile
+     * Builds the clock tile.
+     * It displays the current time and date.
+     * 
+     * @return The created clock tile.
      */
     private Tile configClockTile() {
-        // Define our local setting (used by the clock)
+        // Defines our local setting (used by the clock)
         var locale = new Locale("en", "CA");
-        // Build Clock Tile
+        
+        // Builds Clock Tile
         var clockTile = TileBuilder.create()
             .skinType(SkinType.CLOCK)
-            .prefSize(500, 400)
+            .prefSize(width, height)
             .title("Current time")
             .dateVisible(true)
             .locale(locale)
@@ -170,11 +185,13 @@ public class TileScreen extends VBox {
 
     /**
      *
-     * Method builds the update tile.
-     * @return The created update tile
+     * Builds the update tile.
+     * It allows weather forecast as well as ambient temperature and humidity data to be updated.
+     * 
+     * @return The created update tile.
      */
     private Tile configUpdateTile() {
-        // Create update button
+        // Creates update button
         var updateButton = new Button("Update");
         // Listens to button click to updates the tempature and forcast when update button 
         updateButton.setOnAction(e -> {
@@ -185,10 +202,10 @@ public class TileScreen extends VBox {
                 Logger.getLogger(TileScreen.class.getName()).log(Level.SEVERE, null, ex);
             }
         });
-        // Build the update tile 
+        // Builds the update tile 
         var updateTile = TileBuilder.create()
             .skinType(SkinType.CUSTOM)
-            .prefSize(500, 400)
+            .prefSize(width, height)
             .textSize(TextSize.BIGGER)
             .title("Update Temperature")
             .graphic(updateButton)
@@ -200,19 +217,22 @@ public class TileScreen extends VBox {
 
     /**
      *
-     * Method builds the exit tile.
+     * Builds the exit tile.
+     * This include an Exit button, which when pressed, the application should stop all running threads, 
+     * close all input streams, and call Platform.exit() to exit the application.
+     * 
      * @return The created exit tile
      */
     private Tile configExitTile() {
-        //Create Exit Button 
+        // Creates Exit Button 
         var exitButton = new Button("Exit");
-        //When the button is clicked, calls the method that quits the application
+        // When the button is clicked, calls the method that quits the application
         exitButton.setOnAction(e -> quitApplication());
         
-        //Build the exit tile
+        // Builds the exit tile
         var exitTile = TileBuilder.create()
             .skinType(SkinType.CUSTOM)
-            .prefSize(500, 400)
+            .prefSize(width, height)
             .textSize(TextSize.BIGGER)
             .title("Quit the application")
             .graphic(exitButton)
@@ -224,11 +244,12 @@ public class TileScreen extends VBox {
 
     /**
      *
-     * Method builds the location tile.
+     * Builds the location tile.
+     * 
      * @return The created location tile
      */
     private Tile configLocationTile() {
-        // Create TextField and Choice Box tile
+        // Creates TextField and Choice Box tile
         var cityTextField = new TextField();
 
         var cityLabel = new Label("Type a city: ");
@@ -243,7 +264,7 @@ public class TileScreen extends VBox {
         timeLabel.setFont(new Font("Serif", 14));
         timeLabel.setTextFill(Color.WHITE);
 
-        // Create City Choice Box Tile
+        // Creates City Choice Box Tile
         var countryComboBox = new ComboBox < Country > ();
         for (Country country: countries) {
             countryComboBox.getItems().add(country);
@@ -290,9 +311,10 @@ public class TileScreen extends VBox {
             }
         });
 
+        // Builds the location tile
         var cityTextTile = TileBuilder.create()
             .skinType(SkinType.CUSTOM)
-            .prefSize(500, 400)
+            .prefSize(width, height)
             .textSize(TextSize.BIGGER)
             .title("Write City name")
             .graphic(cityTextVBox)
@@ -303,54 +325,63 @@ public class TileScreen extends VBox {
 
     /**
      *
-     * Method creates tile for weather alerts
+     * Creates tile for weather alerts.
+     * It warns the user of weather issues in a city
+     * 
      * @return The created alert tile 
      */
     private Tile configWeatherAlertTile() {
-        //Sets the global alert text area
+        // Configures the alert text area
         textAreaAlert = new TextArea();
         textAreaAlert.setWrapText(true);
         textAreaAlert.setEditable(false);
 
-        //Change the background and the font color of the TextArea
+        // Changes the background and the font color of the TextArea
         textAreaAlert.setStyle("-fx-control-inner-background: #2A2A2A; " +
             "-fx-text-inner-color: white;" +
             "-fx-text-box-border: transparent;");
-        //Layout to contain the TextArea for alert message
+        
+        // Layout to contain the TextArea for alert message
         VBox alertVbox = new VBox(textAreaAlert);
-        //The alert tile
+        
+        // Builds alert tile
         var alertTile = TileBuilder.create()
             .skinType(SkinType.CUSTOM)
-            .prefSize(500, 400)
+            .prefSize(width, height)
             .textSize(TextSize.BIGGER)
             .title("National Weather Alerts")
             .graphic(alertVbox)
             .build();
-
+        
         return alertTile;
     }
 
     /**
      *
-     * Method creates tile for ambient temperature.
+     * Creates the ambient temperature and humidity tile.
+     * Contains data from the Raspberry pi output.
+     * 
      * @return The created temperature tile 
      */
     private Tile configTemperatureTile() {
-        //Create tile for tempature/humidity reading
-        // Create temperature TextArea Tile
+        // Creates temperature TextArea Tile
         temperatureTextArea = new TextArea();
+        
+        // Configures the tile and sets its style
         temperatureTextArea.setEditable(false);
+        temperatureTextArea.setText("Temperature/Humidity will \n be shown soon..");
+        temperatureTextArea.setFont(new Font("Serif", 14));
         temperatureTextArea.setStyle("-fx-control-inner-background: #2A2A2A; " +
             "-fx-text-inner-color: #1E90FF;" +
             "-fx-text-box-border: transparent;");
-
-        temperatureTextArea.setText("Temperature/Humidity will \n be shown soon..");
-        temperatureTextArea.setFont(new Font("Serif", 14));
+        
+        // Layout to contain the TextArea for temperature message
         VBox textAreaVBox = new VBox(temperatureTextArea);
-
+        
+        // Builds the temperature tile
         var temperatureTile = TileBuilder.create()
             .skinType(SkinType.CUSTOM)
-            .prefSize(500, 400)
+            .prefSize(width, height)
             .textSize(TextSize.BIGGER)
             .title("Sensor Temperature/Humidity")
             .graphic(textAreaVBox)
@@ -361,16 +392,20 @@ public class TileScreen extends VBox {
 
     /**
      *
-     * Method create tile for the forecast
+     * Creates the forecast tile.
+     * It is where the weather forecast information will be displayed.
+     * 
      * @return The created forecast tile 
      */
     private Tile configForecastTile() {
-        //Setup the tile for forecast
+        // Layout for the forecacast text area
         displayForcastHBox = new HBox();
         VBox textAreaForecastVbox = new VBox(displayForcastHBox);
+        
+        // Builds the forecast tile.
         var forecastTile = TileBuilder.create()
             .skinType(SkinType.CUSTOM)
-            .minSize(500 * 3, 300)
+            .minSize(width * 3, 300)
             .textSize(TextSize.BIGGER)
             .title("Weather Forecast")
             .textColor(Color.BLACK)
@@ -378,21 +413,26 @@ public class TileScreen extends VBox {
             .titleColor(Color.BLACK)
             .graphic(textAreaForecastVbox)
             .build();
+        
         return forecastTile;
     }
 
     /**
      *
-     * Method create tile for weather alerts
-     * @return The created alert tile 
+     * Checks for alerts and displays forecast to the tile by calling helper methods.
+     * 
+     * @param forecast The forecast object. 
+     * @param time The display options. Either weekly or daily.
      */
     private void displayForecast(Forecast forecast, int time) {
+        // Checks for alert and sets the text area appropriately
         if (forecast.getAlerts() == null) {
             textAreaAlert.setText("There is currently no National Weather Alerts");
         } else {
             textAreaAlert.setText(forecast.getAlerts()[0].getDescription());
         }
-
+        
+        // Calls methods that displays forecast according to passed in time variable
         if (time == 1) {
             displayCurrent(forecast);
         } else {
@@ -402,12 +442,14 @@ public class TileScreen extends VBox {
     }
     /**
      *
-     * Method create tile for weather alerts
-     * @return The created alert tile 
+     * Displays the current weather forecast.
+     * 
+     * @param forecast The forecast object. 
      */
     private void displayCurrent(Forecast forecast) {
         this.displayForcastHBox.getChildren().clear();
-
+        
+        // Creates a container for the current day 
         createForecast(forecast.getCurrent().getTemp(),
             forecast.getCurrent().getHumidity(),
             forecast.getCurrent().getWeather()[0].getDescription(),
@@ -418,12 +460,14 @@ public class TileScreen extends VBox {
     
     /**
      *
-     * Method displays the weather for the whole week
-     * @return The created alert tile 
+     * Displays the weather forecast of the whole week.
+     * 
+     * @param forecast The forecast object.
      */
     private void displayWeekly(Forecast forecast) {
         this.displayForcastHBox.getChildren().clear();
-        //Loops through all days, and create a container for each
+        
+        // Loops through everyday of the week and creates a container for each of them
         for (Forecast.DailyTemperature daily: forecast.getDaily()) {
             createForecast(daily.getTemp().get("day"),
                 daily.getHumidity(),
@@ -435,64 +479,67 @@ public class TileScreen extends VBox {
 
      /**
      *
-     * Method displays the weather for the whole week
-     * @return The created alert tile 
+     * Creates the weather forecast using the passed in parameters.
+     * 
+     * @param temp Weather temperature.
+     * @param humidity Weather humidity.
+     * @param description Description of the weather.
+     * @param imgId Image icon corresponding to its forecast.
+     * @param label Weather name label.
      */
     private void createForecast(double temp, double humidity, String description, String imgId, String label) {
-        // Name Label
+        // Name Labels for each parameter
         Label nameLabel = new Label(label);
-        //Label for temperature
         Label tempLabel = new Label("Temperature: " + convertToCelsius(temp) + "C�");
         Label humidityLabel = new Label("Humidity: " + humidity + "%");
-
-        //Label for Description
         Label descriptionLabel = new Label(description);
+        
+        // Styling
         descriptionLabel.setWrapText(true);
 
-        //Image
+        // Image configuration
         String imageURL = "http://openweathermap.org/img/wn/" + imgId + "@2x.png";
         ImageView imageView = new ImageView();
         imageView.setImage(new Image(imageURL, 100, 0, false, false));
 
         var day = new VBox();
-
-        //Adding to the day VBox
+        // Adding labels to the day VBox layout
         day.getChildren().add(nameLabel);
         day.getChildren().add(tempLabel);
         day.getChildren().add(humidityLabel);
         day.getChildren().add(descriptionLabel);
         day.getChildren().add(imageView);
 
-        //Adding to the forecastHBox
+        // Adding to the forecastHBox
         this.displayForcastHBox.getChildren().add(day);
     }
 
      /**
      *
-     * Method converts temperature in Kelvin to Celsius.
-     * @return The created alert tile 
+     * Converts temperature in Kelvin to Celsius.
+     * 
+     * @param temp The temperature in Kelvin.
      */
-    private double convertToCelsius(double num) {
-        return Math.round((num - 273.15) * 100.0) / 100.0;
+    private double convertToCelsius(double temp) {
+        return Math.round((temp - 273.15) * 100.0) / 100.0;
     }
 
     /**
      *
-     * Method converts temperature in Kelvin to Celsius.
-     * @return The created alert tile 
+     * Reads the ambient temperature output and print it to the tile after normalization.
      */
     private void getTemp() {
-        //Initialize the variable that indicates when the thread must stop
+        // Initialize the variable that indicates when the thread must stop
         exit = false;
 
-        //Create an anonymous subclass of Thread
+        // Create an anonymous subclass of Thread
         Thread thread = new Thread() {
             @Override
             public void run() {
 
                 BufferedReader input = new BufferedReader(new InputStreamReader(process.getInputStream()));
 
-                //String to store output
+                // String to store output
                 String line = null;
                 int count = 1;
                 try {
@@ -530,32 +577,29 @@ public class TileScreen extends VBox {
     
     /**
      *
-     * Method converts temperature in Kelvin to Celsius.
-     * @return The created alert tile 
+     * Displays the temperature and humidity readings to the its specified tile.
+     * 
+     * @param line Line from the ambient temperature and humidity readings.
      */
     private void showTemp(String line) {
         Platform.runLater(new Runnable() {
+            
             @Override
             public void run() {
-
+                // Checks if the line contains the word "Humidity" and splits it
                 if (line.contains("Humidity")) {
 
-                    //Split string at each comma 
+                    // Split string at each comma 
                     String[] dataSplit = line.split(",");
-
                     temperatureTextArea.setText("\n\n\t " + dataSplit[0] + "\n\n" + dataSplit[1]);
-
                 }
-
             }
-
         });
     }
 
     /**
      *
-     *Stops the threads and close the application
-     * @param outputLine the line from the joystick output 
+     * Stops the threads and close the application.
      */
     private void quitApplication() {
         this.exit = true;
