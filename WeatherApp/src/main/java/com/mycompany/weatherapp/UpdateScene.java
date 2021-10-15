@@ -4,11 +4,10 @@ import java.io.IOException;
 import javafx.scene.Scene;
 
 /**
- *
+ *Helper class used to update the tiles
+ * 
  * @author Caelan Whitter
  */
-
-//Helper class used to update the tiles
 public class UpdateScene{
     
     public void updateOutput() throws IOException {

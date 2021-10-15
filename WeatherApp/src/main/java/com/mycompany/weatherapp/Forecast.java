@@ -3,7 +3,10 @@ package com.mycompany.weatherapp;
 import java.util.Map;
 import java.util.Date;
 
-
+/**
+ *
+ * @author Sergio Segrera
+ */
 public class Forecast {
 
     public class Alert {

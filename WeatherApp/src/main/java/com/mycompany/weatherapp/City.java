@@ -2,6 +2,10 @@ package com.mycompany.weatherapp;
 
 import java.util.Map;
 
+/**
+ *
+ * @author Sergio Segrera
+ */
 public class City {
     private int id;
     private String name;

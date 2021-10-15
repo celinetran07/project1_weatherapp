@@ -43,14 +43,13 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 
 /**
+ * 
+ * Class to Create the project GUI with the help of TilesFX library
+ * 
  * @author Sergio Segrera   
  * @author Caelan Witter
  * @author Celine Tran
  * Some code were taken from the example code written by Carlton Davis and modified.
- */
-
-/**
- * Class to Create the project GUI with the help of TilesFX library
  */
 public class TileScreen extends VBox {
     // Create process variable
@@ -511,11 +510,12 @@ public class TileScreen extends VBox {
                 + "-fx-border-color: #999999;");
         
         // Adds labels to VBox layout
+        dayBox.getChildren().add(imageView);
         dayBox.getChildren().add(nameLabel);
         dayBox.getChildren().add(tempLabel);
         dayBox.getChildren().add(humidityLabel);
         dayBox.getChildren().add(descriptionLabel);
-        dayBox.getChildren().add(imageView);
+        
 
         //
         this.displayForcastHBox.getChildren().add(dayBox);

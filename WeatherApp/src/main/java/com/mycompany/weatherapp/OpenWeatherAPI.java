@@ -9,13 +9,19 @@ import java.net.http.HttpResponse.BodyHandlers;
 
 import com.google.gson.Gson;
 
-// OpenWeatherAPI is a wrapper class for the openweatherapi api
+/**
+ * OpenWeatherAPI is a wrapper class for the openweatherapi api
+ * @author Sergio Segrera
+ */
 public class OpenWeatherAPI {
     private String url;
     private String key;
     private HttpClient client;
     private Gson gson;
 
+    /**
+    * Constructor of OpenWeatherAPI class
+    */
     public OpenWeatherAPI() {
         url = "https://api.openweathermap.org/data/2.5/onecall?";
         key = "f493a62301c8e3306a57da557e29142b";
@@ -23,7 +29,13 @@ public class OpenWeatherAPI {
         gson = new Gson();
     }
 
-    // Gets current & daily forecast
+    
+    /**
+     * Gets current & daily forecast.
+     * @param city City name.
+     * @throws IOException 
+     * @throws java.lang.InterruptedException 
+     */
     public Forecast getForecast(City city) throws IOException, InterruptedException {
         String lat = "lat=" + String.valueOf(city.getCoord().get("lat"));
         String lon = "&lon=" + String.valueOf(city.getCoord().get("lon"));

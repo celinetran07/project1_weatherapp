@@ -1,5 +1,9 @@
 package com.mycompany.weatherapp;
 
+/**
+ *
+ * @author Sergio Segrera
+ */
 public class Country {
     private String Code;
     private String Name;
