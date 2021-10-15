@@ -45,52 +45,67 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 
-
+/**
+ * @author Sergio Segrera   
+ * @author Caelan Witter
+ * @author Celine Tran
+ * Some code were taken from the example file written by Carlton Davis and modified.
+ */
 public class TileScreen extends VBox {
-    
+    //Create process variable
     Process process;
+    //Boolean used to indicate when the thread must be stopped
     private boolean exit;
-
+    //Creates a logger 
+    private static final Logger LOGGER = Logger.getLogger(TileScreen.class.getName());
+    
+    //Dates
     private static SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     private static SimpleDateFormat dFormat = new SimpleDateFormat("E MMMM, dd");
     private static SimpleDateFormat tFormat = new SimpleDateFormat("HH:mm:ss");
-    
-    
-    //Label to display city search result
-    private Label citySearchResult = new Label();
-    // weather to be shown to user
-    private Forecast weather = null;
+   
+    //Global variables accessed in multiple methods
     private TextArea textAreaAlert;
-    private HBox displayForcastHBox;
-    private int choice = 0;
-    
-    private static final Logger LOGGER = Logger.getLogger(TileScreen.class.getName());
-    
     private TextArea temperatureTextArea;
+    private HBox displayForcastHBox;
+    
+    //Variable for weather forecast
     private Country[] countries;
     private City[] cities;
     private OpenWeatherAPI api;
 
+     /**
+     *
+     * The constructor
+     * @throws java.io.IOException
+     */
     public TileScreen() throws IOException {
+        //Stores API in a variable
         api = new OpenWeatherAPI();
-
+        
+        //Loads json in try catch 
         try {
             loadJson();
         } catch(Error e) {
             System.out.println(e);
         }
-        
+        //Builds the screen
         this.buildScreen();
         
+        //Create Process Builder object used to run the external command
         String cmd = "src/main/Cpp/DHT11";
-        
         var theProcess = new ProcessBuild(cmd);
-
         this.process = theProcess.getProcess();
         
+        //Call this method to get ambiant tempature
         this.getTemp();
     }
 
+     /**
+     *
+     * Method that reads city and country JSON file and loads it.
+     * @throws java.io.FileNotFoundException  
+     */
     private void loadJson() throws FileNotFoundException {
         Gson gson = new Gson();
 
@@ -101,11 +116,21 @@ public class TileScreen extends VBox {
         this.cities = gson.fromJson(bufferedReader, City[].class);
     }
 
+    /**
+     *
+     * Method builds the screen of GUI by calling methods to create the tiles.
+     * @throws java.io.IOException  
+     */
     private void buildScreen() throws IOException {
-        var locale = new Locale("en", "CA");
-
         
-         //tile for weather alerts
+    }
+        /**
+        *
+        * Method create tile for weather alerts
+        * @return The created alert tile 
+        */
+        private Tile weatherAlert(){
+            //Sets the global alert text area
             textAreaAlert = new TextArea();
             textAreaAlert.setWrapText(true);
             textAreaAlert.setEditable(false);
@@ -114,16 +139,20 @@ public class TileScreen extends VBox {
             textAreaAlert.setStyle("-fx-control-inner-background: #2A2A2A; "
                                        + "-fx-text-inner-color: white;"
                                        + "-fx-text-box-border: transparent;");
-        //Layout to contain the TextArea
-        VBox alertVbox = new VBox(textAreaAlert);
+            //Layout to contain the TextArea for alert message
+            VBox alertVbox = new VBox(textAreaAlert);
+            //The alert tile
+            var alertTile = TileBuilder.create()
+                    .skinType(SkinType.CUSTOM)
+                    .prefSize(500, 400)
+                    .textSize(TextSize.BIGGER)
+                    .title("National Weather Alerts")
+                    .graphic(alertVbox)
+                    .build();
         
-        var alertTile = TileBuilder.create()
-                .skinType(SkinType.CUSTOM)
-                .prefSize(500, 400)
-                .textSize(TextSize.BIGGER)
-                .title("National Weather Alerts")
-                .graphic(alertVbox)
-                .build();
+            return alertTile;
+        }
+         
  
         //Setup the tile for forecast
         displayForcastHBox = new HBox();
@@ -138,7 +167,9 @@ public class TileScreen extends VBox {
                 .titleColor(Color.BLACK)
                 .graphic(textAreaForecastVbox)
                 .build();
-     
+        
+        // Define our local setting (used by the clock)
+        var locale = new Locale("en", "CA");
         // Create Clock Tile
         var clockTile = TileBuilder.create()
                 .skinType(SkinType.CLOCK)
@@ -191,12 +222,12 @@ public class TileScreen extends VBox {
                                 forecast = api.getForecast(city);
                             } catch (Exception e) {
                                 e.printStackTrace();
-                                new Alert(AlertType.ERROR, "There was an error retrieving data from the API").showAndWait();
+                                new Alert(Alert.AlertType.ERROR, "There was an error retrieving data from the API").showAndWait();
                             }
                             
                             if (forecast != null) {
                                 if (timeChoice.getValue() == null) { 
-                                    new Alert(AlertType.ERROR, "The duration field is required").showAndWait();
+                                    new Alert(Alert.AlertType.ERROR, "The duration field is required").showAndWait();
                                 } else if (timeChoice.getValue().equals("Daily")){
                                     displayForecast(forecast, 1);
                                 } else {
@@ -208,7 +239,7 @@ public class TileScreen extends VBox {
                     }
                 }
             } else {
-                new Alert(AlertType.ERROR, "The Country field is required").showAndWait();
+                new Alert(Alert.AlertType.ERROR, "The Country field is required").showAndWait();
             }
         });
        
@@ -308,17 +339,17 @@ public class TileScreen extends VBox {
         }
 
         if (time == 1) {
-            showCurrent(forecast);
+            displayCurrent(forecast);
         } else {
-            showWeekly(forecast);
+            displayWeekly(forecast);
         }
 
     }
  
-    private void showCurrent(Forecast forecast) {
+    private void displayCurrent(Forecast forecast) {
         this.displayForcastHBox.getChildren().clear();
 
-        createWeatherDay(forecast.getCurrent().getTemp(),
+        createForecast(forecast.getCurrent().getTemp(),
                          forecast.getCurrent().getHumidity(),
                          forecast.getCurrent().getWeather()[0].getDescription(),
                          forecast.getCurrent().getWeather()[0].getIcon(),
@@ -328,11 +359,11 @@ public class TileScreen extends VBox {
     /**
      * Display the weather for the whole week
      */
-    private void showWeekly(Forecast forecast) {
+    private void displayWeekly(Forecast forecast) {
         this.displayForcastHBox.getChildren().clear();
         //Loops through all days, and create a container for each
-        for (DailyTemperature daily : forecast.getDaily()) {
-            createWeatherDay(daily.getTemp().get("day"),
+        for (Forecast.DailyTemperature daily : forecast.getDaily()) {
+            createForecast(daily.getTemp().get("day"),
                             daily.getHumidity(),
                             daily.getWeather()[0].getDescription(),
                             daily.getWeather()[0].getIcon(),
@@ -341,11 +372,11 @@ public class TileScreen extends VBox {
     }
 
 
-    private void createWeatherDay(double temp, double humidity, String description, String imgId, String label) {
+    private void createForecast(double temp, double humidity, String description, String imgId, String label) {
         // Name Label
         Label nameLabel = new Label(label);
         //Label for temperature
-        Label tempLabel = new Label("Temperature: " + convertKelvinToCelsius(temp) + "C°");
+        Label tempLabel = new Label("Temperature: " + convertToCelsius(temp) + "C°");
         Label humidityLabel = new Label("Humidity: " + humidity + "%");
 
         //Label for Description
@@ -371,7 +402,7 @@ public class TileScreen extends VBox {
     }
     
     //converts temperature in Kelvin to Celsius
-    private double convertKelvinToCelsius(double num) {
+    private double convertToCelsius(double num) {
         return Math.round((num - 273.15) * 100.0) / 100.0;
     }
 
