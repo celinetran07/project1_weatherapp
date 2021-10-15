@@ -58,23 +58,23 @@ public class TileScreen extends VBox {
     private boolean exit;
     //Creates a logger 
     private static final Logger LOGGER = Logger.getLogger(TileScreen.class.getName());
-    
+
     //Dates
     private static SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     private static SimpleDateFormat dFormat = new SimpleDateFormat("E MMMM, dd");
     private static SimpleDateFormat tFormat = new SimpleDateFormat("HH:mm:ss");
-   
+
     //Global variables accessed in multiple methods
     private TextArea textAreaAlert;
     private TextArea temperatureTextArea;
     private HBox displayForcastHBox;
-    
+
     //Variable for weather forecast
     private Country[] countries;
     private City[] cities;
     private OpenWeatherAPI api;
 
-     /**
+    /**
      *
      * The constructor
      * @throws java.io.IOException
@@ -82,26 +82,27 @@ public class TileScreen extends VBox {
     public TileScreen() throws IOException {
         //Stores API in a variable
         api = new OpenWeatherAPI();
-        
+
         //Loads json in try catch 
         try {
             loadJson();
-        } catch(Error e) {
+        } catch (Error e) {
             System.out.println(e);
         }
+        
         //Builds the screen
         this.buildScreen();
-        
+
         //Create Process Builder object used to run the external command
         String cmd = "src/main/Cpp/DHT11";
         var theProcess = new ProcessBuild(cmd);
         this.process = theProcess.getProcess();
-        
+
         //Call this method to get ambiant tempature
         this.getTemp();
     }
 
-     /**
+    /**
      *
      * Method that reads city and country JSON file and loads it.
      * @throws java.io.FileNotFoundException  
@@ -130,195 +131,192 @@ public class TileScreen extends VBox {
         var weatherAlertTile = configWeatherAlertTile();
         var temperatureTile = configTemperatureTile();
         var forecastTile = configForecastTile();
-                
-        // Create Columns
+
+        // Create first column 
         var tilesColumn1 = new HBox(clockTile, updateTile, exitTile);
         tilesColumn1.setSpacing(3);
-        
-        var tilesColumn2 = new HBox(locationTile,weatherAlertTile,temperatureTile );
+
+        var tilesColumn2 = new HBox(locationTile, weatherAlertTile, temperatureTile);
         tilesColumn2.setSpacing(3);
-        
+
         var tilesColumn3 = new HBox(forecastTile);
         tilesColumn3.setSpacing(3);
-        
+
         // Add to parent
         this.getChildren().add(tilesColumn1);
         this.getChildren().add(tilesColumn2);
         this.getChildren().add(tilesColumn3);
         this.setSpacing(3);
     }
-    
-    private Tile configClockTile(){
-            // Define our local setting (used by the clock)
-            var locale = new Locale("en", "CA");
-            // Create Clock Tile
-            var clockTile = TileBuilder.create()
-                    .skinType(SkinType.CLOCK)
-                    .prefSize(500, 400)
-                    .title("Current time")
-                    .dateVisible(true)
-                    .locale(locale)
-                    .running(true)
-                    .build();
-            return clockTile;
-        }
-    
-    private Tile configUpdateTile(){
-            //Create update button
-            var updateButton = new Button("Update");
 
-            updateButton.setOnAction(e -> {
-                var updateDataObj = new UpdateScene();
-                try {
-                    updateDataObj.updateOutput();
-                } catch (IOException ex) {
-                    Logger.getLogger(TileScreen.class.getName()).log(Level.SEVERE, null, ex);
-                }
-            });
+    private Tile configClockTile() {
+        // Define our local setting (used by the clock)
+        var locale = new Locale("en", "CA");
+        // Create Clock Tile
+        var clockTile = TileBuilder.create()
+            .skinType(SkinType.CLOCK)
+            .prefSize(500, 400)
+            .title("Current time")
+            .dateVisible(true)
+            .locale(locale)
+            .running(true)
+            .build();
+        return clockTile;
+    }
 
-            var updateTile = TileBuilder.create()
-                    .skinType(SkinType.CUSTOM)
-                    .prefSize(500, 400)
-                    .textSize(TextSize.BIGGER)
-                    .title("Update Temperature")
-                    .graphic(updateButton)
-                    .roundedCorners(false)
-                    .build(); 
-            
-            return updateTile;
-        }
-    
-    private Tile configExitTile(){
+    private Tile configUpdateTile() {
+        //Create update button
+        var updateButton = new Button("Update");
+
+        updateButton.setOnAction(e -> {
+            var updateDataObj = new UpdateScene();
+            try {
+                updateDataObj.updateOutput();
+            } catch (IOException ex) {
+                Logger.getLogger(TileScreen.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        });
+
+        var updateTile = TileBuilder.create()
+            .skinType(SkinType.CUSTOM)
+            .prefSize(500, 400)
+            .textSize(TextSize.BIGGER)
+            .title("Update Temperature")
+            .graphic(updateButton)
+            .roundedCorners(false)
+            .build();
+
+        return updateTile;
+    }
+
+    private Tile configExitTile() {
         //Create Exit Button Tile
         var exitButton = new Button("Exit");
         exitButton.setOnAction(e -> quitApplication());
-        
+
         var exitTile = TileBuilder.create()
-                .skinType(SkinType.CUSTOM)
-                .prefSize(500, 400)
-                .textSize(TextSize.BIGGER)
-                .title("Quit the application")
-                .graphic(exitButton)
-                .roundedCorners(false)
-                .build();
-        
+            .skinType(SkinType.CUSTOM)
+            .prefSize(500, 400)
+            .textSize(TextSize.BIGGER)
+            .title("Quit the application")
+            .graphic(exitButton)
+            .roundedCorners(false)
+            .build();
+
         return exitTile;
+    }
+
+    private Tile configLocationTile() {
+        // Create TextField and Choice Box tile
+        var cityTextField = new TextField();
+
+        var cityLabel = new Label("Type a city: ");
+        cityLabel.setFont(new Font("Serif", 14));
+        cityLabel.setTextFill(Color.WHITE);
+
+        var timeChoice = new ChoiceBox < String > ();
+        timeChoice.getItems().add("Daily");
+        timeChoice.getItems().add("7 Days");
+
+        var timeLabel = new Label("Choose desired display method: ");
+        timeLabel.setFont(new Font("Serif", 14));
+        timeLabel.setTextFill(Color.WHITE);
+
+        // Create City Choice Box Tile
+        var countryComboBox = new ComboBox < Country > ();
+        for (Country country: countries) {
+            countryComboBox.getItems().add(country);
         }
-    
-     private Tile configLocationTile(){
-            // Create TextField and Choice Box tile
-            var cityTextField = new TextField();
+        var choiceBoxLabel = new Label("Choose a Country: ");
+        choiceBoxLabel.setTextFill(Color.WHITE);
+        choiceBoxLabel.setFont(new Font("Serif", 14));
 
-            var cityLabel = new Label("Type a city: ");
-            cityLabel.setFont(new Font("Serif", 14));
-            cityLabel.setTextFill(Color.WHITE);
+        var choiceBoxHBox = new HBox(countryComboBox);
+        var choiceBoxFlowPane = new FlowPane(choiceBoxLabel, choiceBoxHBox);
 
-            var timeChoice = new ChoiceBox<String>();
-            timeChoice.getItems().add("Daily");
-            timeChoice.getItems().add("7 Days");
+        Button submitLocationBtn = new Button("Submit");
+        var cityTextVBox = new VBox(choiceBoxFlowPane, cityLabel, cityTextField, timeLabel, timeChoice, submitLocationBtn);
 
-            var timeLabel = new Label("Choose desired display method: ");
-            timeLabel.setFont(new Font("Serif", 14));
-            timeLabel.setTextFill(Color.WHITE);
-
-            // Create City Choice Box Tile
-            var countryComboBox = new ComboBox<Country>();
-            for (Country country : countries) {
-                countryComboBox.getItems().add(country);
-            }
-            var choiceBoxLabel = new Label("Choose a Country: ");
-            choiceBoxLabel.setTextFill(Color.WHITE);
-            choiceBoxLabel.setFont(new Font("Serif", 14));
-
-
-            var choiceBoxHBox = new HBox(countryComboBox);
-            var choiceBoxFlowPane = new FlowPane(choiceBoxLabel, choiceBoxHBox);
-
-            Button submitLocationBtn = new Button("Submit");
-            var cityTextVBox = new VBox(choiceBoxFlowPane, cityLabel, cityTextField, timeLabel, timeChoice, submitLocationBtn);
-
-            submitLocationBtn.setOnAction((event) -> {
-                Country country = countryComboBox.getValue();
-                if (country != null) {
-                    for (City city : this.cities) {
-                        if (city.getCountry().equals(country.getCode())) {
-                            if (city.getName().equals(cityTextField.getText())) {
-                                Forecast forecast = null;
-                                try {
-                                    forecast = api.getForecast(city);
-                                } catch (Exception e) {
-                                    e.printStackTrace();
-                                    new Alert(Alert.AlertType.ERROR, "There was an error retrieving data from the API").showAndWait();
-                                }
-
-                                if (forecast != null) {
-                                    if (timeChoice.getValue() == null) { 
-                                        new Alert(Alert.AlertType.ERROR, "The duration field is required").showAndWait();
-                                    } else if (timeChoice.getValue().equals("Daily")){
-                                        displayForecast(forecast, 1);
-                                    } else {
-                                        displayForecast(forecast, 2);
-                                    }
-                                }
-
+        submitLocationBtn.setOnAction((event) -> {
+            Country country = countryComboBox.getValue();
+            if (country != null) {
+                for (City city: this.cities) {
+                    if (city.getCountry().equals(country.getCode())) {
+                        if (city.getName().equals(cityTextField.getText())) {
+                            Forecast forecast = null;
+                            try {
+                                forecast = api.getForecast(city);
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                                new Alert(Alert.AlertType.ERROR, "There was an error retrieving data from the API").showAndWait();
                             }
+
+                            if (forecast != null) {
+                                if (timeChoice.getValue() == null) {
+                                    new Alert(Alert.AlertType.ERROR, "The duration field is required").showAndWait();
+                                } else if (timeChoice.getValue().equals("Daily")) {
+                                    displayForecast(forecast, 1);
+                                } else {
+                                    displayForecast(forecast, 2);
+                                }
+                            }
+
                         }
                     }
-                } else {
-                    new Alert(Alert.AlertType.ERROR, "The Country field is required").showAndWait();
                 }
-            });
+            } else {
+                new Alert(Alert.AlertType.ERROR, "The Country field is required").showAndWait();
+            }
+        });
 
+        var cityTextTile = TileBuilder.create()
+            .skinType(SkinType.CUSTOM)
+            .prefSize(500, 400)
+            .textSize(TextSize.BIGGER)
+            .title("Write City name")
+            .graphic(cityTextVBox)
+            .build();
 
-            var cityTextTile = TileBuilder.create()
-                .skinType(SkinType.CUSTOM)
-                .prefSize(500, 400)
-                .textSize(TextSize.BIGGER)
-                .title("Write City name")
-                .graphic(cityTextVBox)
-                .build();
-            
-            return cityTextTile;
-        }
-    
-        /**
-        *
-        * Method create tile for weather alerts
-        * @return The created alert tile 
-        */
-        private Tile configWeatherAlertTile(){
-            //Sets the global alert text area
-            textAreaAlert = new TextArea();
-            textAreaAlert.setWrapText(true);
-            textAreaAlert.setEditable(false);
+        return cityTextTile;
+    }
 
-            //Change the background and the font color of the TextArea
-            textAreaAlert.setStyle("-fx-control-inner-background: #2A2A2A; "
-                                       + "-fx-text-inner-color: white;"
-                                       + "-fx-text-box-border: transparent;");
-            //Layout to contain the TextArea for alert message
-            VBox alertVbox = new VBox(textAreaAlert);
-            //The alert tile
-            var alertTile = TileBuilder.create()
-                    .skinType(SkinType.CUSTOM)
-                    .prefSize(500, 400)
-                    .textSize(TextSize.BIGGER)
-                    .title("National Weather Alerts")
-                    .graphic(alertVbox)
-                    .build();
-        
-            return alertTile;
-        }
-        
-        
-        private Tile configTemperatureTile(){
+    /**
+     *
+     * Method create tile for weather alerts
+     * @return The created alert tile 
+     */
+    private Tile configWeatherAlertTile() {
+        //Sets the global alert text area
+        textAreaAlert = new TextArea();
+        textAreaAlert.setWrapText(true);
+        textAreaAlert.setEditable(false);
+
+        //Change the background and the font color of the TextArea
+        textAreaAlert.setStyle("-fx-control-inner-background: #2A2A2A; " +
+            "-fx-text-inner-color: white;" +
+            "-fx-text-box-border: transparent;");
+        //Layout to contain the TextArea for alert message
+        VBox alertVbox = new VBox(textAreaAlert);
+        //The alert tile
+        var alertTile = TileBuilder.create()
+            .skinType(SkinType.CUSTOM)
+            .prefSize(500, 400)
+            .textSize(TextSize.BIGGER)
+            .title("National Weather Alerts")
+            .graphic(alertVbox)
+            .build();
+
+        return alertTile;
+    }
+
+    private Tile configTemperatureTile() {
         //Create tile for tempature/humidity reading
         // Create temperature TextArea Tile
         temperatureTextArea = new TextArea();
         temperatureTextArea.setEditable(false);
-        temperatureTextArea.setStyle("-fx-control-inner-background: #2A2A2A; "
-        + "-fx-text-inner-color: #1E90FF;"
-        + "-fx-text-box-border: transparent;");
+        temperatureTextArea.setStyle("-fx-control-inner-background: #2A2A2A; " +
+            "-fx-text-inner-color: #1E90FF;" +
+            "-fx-text-box-border: transparent;");
 
         temperatureTextArea.setText("Temperature/Humidity will \n be shown soon..");
         temperatureTextArea.setFont(new Font("Serif", 14));
@@ -330,42 +328,32 @@ public class TileScreen extends VBox {
             .textSize(TextSize.BIGGER)
             .title("Sensor Temperature/Humidity")
             .graphic(textAreaVBox)
-            .build(); 
-        
-        return temperatureTile;
-        }
-        
-        /**
-        *
-        * Method create tile for weather alerts
-        * @return The created alert tile 
-        */
-        private Tile configForecastTile(){
-            //Setup the tile for forecast
-            displayForcastHBox = new HBox();
-            VBox textAreaForecastVbox = new VBox(displayForcastHBox);
-            var forecastTile = TileBuilder.create()
-                    .skinType(SkinType.CUSTOM)
-                    .minSize(500*3,300)
-                    .textSize(TextSize.BIGGER)
-                    .title("Weather Forecast")
-                    .textColor(Color.BLACK)
-                    .backgroundColor(Color.ALICEBLUE)
-                    .titleColor(Color.BLACK)
-                    .graphic(textAreaForecastVbox)
-                    .build();
-            return forecastTile;
-        }
-        
-        
-       
-         
-        
-        
-        
+            .build();
 
-         
-       
+        return temperatureTile;
+    }
+
+    /**
+     *
+     * Method create tile for weather alerts
+     * @return The created alert tile 
+     */
+    private Tile configForecastTile() {
+        //Setup the tile for forecast
+        displayForcastHBox = new HBox();
+        VBox textAreaForecastVbox = new VBox(displayForcastHBox);
+        var forecastTile = TileBuilder.create()
+            .skinType(SkinType.CUSTOM)
+            .minSize(500 * 3, 300)
+            .textSize(TextSize.BIGGER)
+            .title("Weather Forecast")
+            .textColor(Color.BLACK)
+            .backgroundColor(Color.ALICEBLUE)
+            .titleColor(Color.BLACK)
+            .graphic(textAreaForecastVbox)
+            .build();
+        return forecastTile;
+    }
 
     private void displayForecast(Forecast forecast, int time) {
         if (forecast.getAlerts() == null) {
@@ -381,38 +369,37 @@ public class TileScreen extends VBox {
         }
 
     }
- 
+
     private void displayCurrent(Forecast forecast) {
         this.displayForcastHBox.getChildren().clear();
 
         createForecast(forecast.getCurrent().getTemp(),
-                         forecast.getCurrent().getHumidity(),
-                         forecast.getCurrent().getWeather()[0].getDescription(),
-                         forecast.getCurrent().getWeather()[0].getIcon(),
-                         "Current Temperature");
+            forecast.getCurrent().getHumidity(),
+            forecast.getCurrent().getWeather()[0].getDescription(),
+            forecast.getCurrent().getWeather()[0].getIcon(),
+            "Current Temperature");
     }
-       
+
     /**
      * Display the weather for the whole week
      */
     private void displayWeekly(Forecast forecast) {
         this.displayForcastHBox.getChildren().clear();
         //Loops through all days, and create a container for each
-        for (Forecast.DailyTemperature daily : forecast.getDaily()) {
+        for (Forecast.DailyTemperature daily: forecast.getDaily()) {
             createForecast(daily.getTemp().get("day"),
-                            daily.getHumidity(),
-                            daily.getWeather()[0].getDescription(),
-                            daily.getWeather()[0].getIcon(),
-                            dFormat.format(daily.getDt()).toString());
+                daily.getHumidity(),
+                daily.getWeather()[0].getDescription(),
+                daily.getWeather()[0].getIcon(),
+                dFormat.format(daily.getDt()).toString());
         }
     }
-
 
     private void createForecast(double temp, double humidity, String description, String imgId, String label) {
         // Name Label
         Label nameLabel = new Label(label);
         //Label for temperature
-        Label tempLabel = new Label("Temperature: " + convertToCelsius(temp) + "C°");
+        Label tempLabel = new Label("Temperature: " + convertToCelsius(temp) + "C�");
         Label humidityLabel = new Label("Humidity: " + humidity + "%");
 
         //Label for Description
@@ -436,15 +423,13 @@ public class TileScreen extends VBox {
         //Adding to the forecastHBox
         this.displayForcastHBox.getChildren().add(day);
     }
-    
+
     //converts temperature in Kelvin to Celsius
     private double convertToCelsius(double num) {
         return Math.round((num - 273.15) * 100.0) / 100.0;
     }
 
-    
-    
-    private void getTemp(){
+    private void getTemp() {
         //Initialize the variable that indicates when the thread must stop
         exit = false;
 
@@ -454,32 +439,30 @@ public class TileScreen extends VBox {
             public void run() {
 
                 BufferedReader input = new BufferedReader(new InputStreamReader(process.getInputStream()));
-                
+
                 //String to store output
                 String line = null;
                 int count = 1;
                 try {
-                    
+
                     System.out.println("Temperature will show soon");
-                    
 
                     while ((line = input.readLine()) != null && exit != true) {
-                        
+
                         String newLine = Normalizer.normalize(line, Normalizer.Form.NFKC);
 
                         Pattern pattern = Pattern.compile("^[A-Za-z0-9_/%/./*,\\s+]*$");
 
                         Matcher matcher = pattern.matcher(newLine);
 
-                        if(matcher.find() && count >= 4)
-                        {
-               
+                        if (matcher.find() && count >= 4) {
+
                             showTemp(newLine);
                         }
-  
+
                         count++;
                     }
-                    
+
                     if (exit == true) {
                         input.close();
                     }
@@ -491,29 +474,26 @@ public class TileScreen extends VBox {
         };
         thread.start();
     }
-    
-     
-    private void showTemp(String line){
-        Platform.runLater(new Runnable(){
+
+    private void showTemp(String line) {
+        Platform.runLater(new Runnable() {
             @Override
-            public void run(){
-                
-                if(line.contains("Humidity")){
+            public void run() {
 
-                //Split string at each comma 
-                String[] dataSplit=line.split(",");
+                if (line.contains("Humidity")) {
 
-                temperatureTextArea.setText("\n\n\t "+dataSplit[0] +"\n\n"+dataSplit[1] );
+                    //Split string at each comma 
+                    String[] dataSplit = line.split(",");
 
-                }
+                    temperatureTextArea.setText("\n\n\t " + dataSplit[0] + "\n\n" + dataSplit[1]);
 
                 }
-                
-            
-        }); 
+
+            }
+
+        });
     }
 
-     
     private void quitApplication() {
         this.exit = true;
         Platform.exit();
