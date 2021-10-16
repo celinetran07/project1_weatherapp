@@ -246,52 +246,60 @@ public class TileScreen extends VBox {
      * @return The created location tile
      */
     private Tile configLocationTile() {
-        // Creates TextField and Choice Box tile
-
-        // Creates City Choice Box Tile
-        var countryComboBox = new ComboBox < City > ();
-        var choiceBoxLabel = new Label("Choose a Country: ");
-        choiceBoxLabel.setTextFill(Color.WHITE);
-        choiceBoxLabel.setFont(new Font("Serif", 14));
-
+        // Create City label
         var cityLabel = new Label("Type a city: ");
         cityLabel.setFont(new Font("Serif", 14));
         cityLabel.setTextFill(Color.WHITE);
-
+        
+        // City user input
         var cityTextField = new TextField();
-
+        
+        // Creates City Choice Box Tile
+        var countryComboBox = new ComboBox < City > ();
+        var choiceBoxLabel = new Label("Pick from matching result(s): ");
+        choiceBoxLabel.setTextFill(Color.WHITE);
+        choiceBoxLabel.setFont(new Font("Serif", 14));
+        
+        // Submit button for city
         var submitCityButton = new Button("Search");
         submitCityButton.setOnAction((event) -> {
             countryComboBox.getSelectionModel().clearSelection();
             countryComboBox.getItems().clear();
-
+            
+            // Normalize the city input
             var cityName = cityTextField.getText().toLowerCase();
-
             for (City city : this.cities) {
                 if (cityName.equals(city.getName().toLowerCase())) {
-
                     countryComboBox.getItems().add(city);
                 }
             }
         });
-
-        var cityHbox = new HBox(cityTextField, submitCityButton);
-
-        var timeChoice = new ChoiceBox < String > ();
-        timeChoice.getItems().add("Daily");
-        timeChoice.getItems().add("7 Days");
-
+        // Groups the input field and submit button together.
+        var cityInputHbox = new HBox(cityTextField, submitCityButton);
+        // Groups label and cityInputHBox together.
+        var cityHBox = new VBox(cityLabel,cityInputHbox);
+        // Time label
         var timeLabel = new Label("Choose desired display method: ");
         timeLabel.setFont(new Font("Serif", 14));
         timeLabel.setTextFill(Color.WHITE);
-
-
+        // Time choice
+        var timeChoice = new ChoiceBox < String > ();
+        timeChoice.getItems().add("Daily");
+        timeChoice.getItems().add("7 Days");
+        // Groups time section together
+        var timeVBox = new VBox(timeLabel,timeChoice);
+        
         var choiceBoxHBox = new HBox(countryComboBox);
-        var choiceBoxFlowPane = new FlowPane(choiceBoxLabel, choiceBoxHBox);
-
+        var countryFlowPane = new FlowPane(choiceBoxLabel, choiceBoxHBox);
+        
         Button submitLocationBtn = new Button("Submit");
-        var cityTextVBox = new VBox(cityLabel, cityHbox, choiceBoxFlowPane, timeLabel, timeChoice, submitLocationBtn);
-
+        
+        // Groups all elemets into a VBox layout
+        var cityTextVBox = new VBox(cityHBox, countryFlowPane,timeVBox, submitLocationBtn);
+        cityTextVBox.setSpacing(10);
+        
+        // Event listner for submit button.
+        // Checks for errors and gets the forecast if everything is correct
         submitLocationBtn.setOnAction((event) -> {
             City city = countryComboBox.getValue();
             if (city != null) {
@@ -312,6 +320,7 @@ public class TileScreen extends VBox {
                         displayForecast(forecast, 2);
                     }
                 }
+                // Alert pop up if error occurs
             } else {
                 new Alert(Alert.AlertType.ERROR, "The Country field is required").showAndWait();
             }
