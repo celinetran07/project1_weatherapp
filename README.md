@@ -4,7 +4,7 @@ It displays the weather forecast of the city specified by the user and also incl
 
 **Build and setup curcuit**
 
-1. Follow the instructions on page 258 of the Tutorial.pdf file to connect the circuit
+1. Follow the instructions on page 252 of the Tutorial.pdf file to connect the circuit
 1. Power on the Rasberry Pi
 1. Open the terminal and run following code:
 
