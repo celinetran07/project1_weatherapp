@@ -37,6 +37,7 @@ public class OpenWeatherAPI {
      * @throws java.lang.InterruptedException 
      */
     public Forecast getForecast(City city) throws IOException, InterruptedException {
+        System.out.println(city);
         String lat = "lat=" + String.valueOf(city.getCoord().get("lat"));
         String lon = "&lon=" + String.valueOf(city.getCoord().get("lon"));
 
