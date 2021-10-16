@@ -23,5 +23,5 @@ The circuit is properly set up if the terminal outputs the ambient temperature a
 1. Open the NetBeans application.
 1. Inside the application, click on:
         File > Open Project > project1_weatherapp
-1. Run the application by clicking on the green play button at the top of the file.
+1. Run the application by clicking on the green play button at the top of the file. NOTE: Temperature/Humidity will take about 2-3 minutes to show up on tile.
 
