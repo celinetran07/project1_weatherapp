@@ -11,7 +11,7 @@ import javafx.scene.Scene;
 public class UpdateScene{
     
     public void updateOutput() throws IOException {
-        var newScene = new Scene(new TileScreen(), 1500, 1500);
+        var newScene = new Scene(new TileScreen(), 2400, 1200);
         App.stage.setScene(newScene);
         App.stage.show();
     }

@@ -75,7 +75,7 @@ public class TileScreen extends VBox {
     private OpenWeatherAPI api;
 
     //Provides default size for the width and height of tiles
-    private final int width = 500;
+    private final int width = 800;
     private final int height = 400;
     
     
@@ -528,7 +528,7 @@ public class TileScreen extends VBox {
         
         // Styling
         dayBox.setAlignment(Pos.CENTER);
-        dayBox.setPrefWidth(165);
+        dayBox.setPrefWidth(300);
         dayBox.setPrefHeight(450);
         dayBox.setStyle("-fx-border-insets: 5;"
                 + "-fx-border-radius: 5;"
